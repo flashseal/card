@@ -1,0 +1,2103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的信用卡優惠速查 v3.1</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            -webkit-tap-highlight-color: transparent;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- 頂部導覽與四大即時狀態開關列 -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-3.5 pb-0">
+            <!-- 標題列 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm font-bold text-lg">
+                        💳
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-tight">我的信用卡優惠速查</h1>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white">v3.1 嚴格校對</span>
+                        </div>
+                        <p class="text-xs text-slate-500">16 家銀行 2026H2～2027H1 官方公告校對・各回饋率嚴格拆分對應</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 四大即時狀態開關列 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pb-3">
+                <!-- 開關 1：星展自扣 -->
+                <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                            <span>星展自扣</span>
+                            <span id="dbs-badge" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">已設自扣</span>
+                        </div>
+                        <div id="dbs-sub" class="text-[11px] text-slate-500 truncate mt-0.5">傳說精選享 10%</div>
+                    </div>
+                    <button id="toggle-dbs" type="button" role="switch" aria-checked="true" class="relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-emerald-500 transition-colors duration-200 focus:outline-none">
+                        <span id="knob-dbs" class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition duration-200 translate-x-5"></span>
+                    </button>
+                </div>
+
+                <!-- 開關 2：玉山自扣 -->
+                <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                            <span>玉山自扣</span>
+                            <span id="esun-badge" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">Richart 扣</span>
+                        </div>
+                        <div id="esun-sub" class="text-[11px] text-slate-500 truncate mt-0.5">Unicard 2.8% / U Bear 2.5%</div>
+                    </div>
+                    <button id="toggle-esun" type="button" role="switch" aria-checked="false" class="relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-300 transition-colors duration-200 focus:outline-none">
+                        <span id="knob-esun" class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition duration-200 translate-x-0"></span>
+                    </button>
+                </div>
+
+                <!-- 開關 3：國泰 CUBE 等級 -->
+                <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                            <span>國泰 CUBE</span>
+                            <span id="cube-badge" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-700">Level 1</span>
+                        </div>
+                        <div id="cube-sub" class="text-[11px] text-slate-500 truncate mt-0.5">四大權益 2%（全支付固定2%）</div>
+                    </div>
+                    <button id="toggle-cube" type="button" role="switch" aria-checked="false" class="relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-300 transition-colors duration-200 focus:outline-none">
+                        <span id="knob-cube" class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition duration-200 translate-x-0"></span>
+                    </button>
+                </div>
+
+                <!-- 開關 4：永豐 SPORT 運動達標 -->
+                <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                            <span>永豐 SPORT</span>
+                            <span id="sport-badge" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">已達標</span>
+                        </div>
+                        <div id="sport-sub" class="text-[11px] text-slate-500 truncate mt-0.5">行動支付 5% / 4%（大咖App）</div>
+                    </div>
+                    <button id="toggle-sport" type="button" role="switch" aria-checked="true" class="relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-emerald-500 transition-colors duration-200 focus:outline-none">
+                        <span id="knob-sport" class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition duration-200 translate-x-5"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 主要分頁導覽 (Tabs) -->
+            <nav class="flex gap-1.5 overflow-x-auto" aria-label="主要功能分頁">
+                <button data-tab="search" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-indigo-600 text-indigo-600 bg-indigo-50/50 transition-colors">
+                    🔍 刷卡優惠速查
+                </button>
+                <button data-tab="overview" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-medium rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition-colors">
+                    💳 卡片總覽 (16家)
+                </button>
+                <button data-tab="calendar" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-medium rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition-colors">
+                    📅 每月扣款日曆
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 flex-1">
+
+        <!-- ==================== Tab 1: 刷卡優惠速查 ==================== -->
+        <section id="tab-search" class="tab-panel space-y-4 animate-fade-in">
+            <!-- 搜尋與金額輸入卡片 -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                    <!-- 關鍵字搜尋框 -->
+                    <div class="md:col-span-7">
+                        <label for="search-input" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                            輸入消費商店、通路、類別或卡片名稱
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                </svg>
+                            </span>
+                            <input
+                                id="search-input"
+                                type="text"
+                                placeholder="例如：LINE Pay、街口、全支付、悠遊付、全聯、Costco、Humble Bundle..."
+                                class="w-full pl-9 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
+                            />
+                            <button id="clear-search-btn" type="button" title="清除" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 金額輸入框 + TWD / USD 切換 -->
+                    <div class="md:col-span-5">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="amount-input" class="text-xs font-semibold text-slate-600">
+                                消費金額試算（選填）
+                            </label>
+                            <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-[11px] font-bold">
+                                <button id="curr-twd" type="button" class="px-2 py-0.5 rounded-md bg-white text-indigo-700 shadow-sm transition-all">TWD 台幣</button>
+                                <button id="curr-usd" type="button" class="px-2 py-0.5 rounded-md text-slate-500 hover:text-slate-800 transition-all">USD 美元(-1.5%)</button>
+                            </div>
+                        </div>
+                        <div class="relative">
+                            <span id="currency-prefix" class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500 text-xs font-bold pointer-events-none">
+                                NT$
+                            </span>
+                            <input
+                                id="amount-input"
+                                type="number"
+                                min="0"
+                                step="any"
+                                placeholder="例如：3700"
+                                class="w-full pl-11 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
+                            />
+                        </div>
+                        <div id="usd-hint" class="hidden text-[11px] text-indigo-600 font-medium mt-1">
+                            約合台幣 NT$ <span id="usd-twd-val">0</span>（以 1 USD = 32.5 TWD 估算，並已扣除 1.5% 海外手續費）
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 常用通路快選按鈕 -->
+                <div>
+                    <div class="text-xs font-semibold text-slate-500 mb-2">常用通路快選：</div>
+                    <div id="quick-chips" class="flex flex-wrap gap-1.5"></div>
+                </div>
+            </div>
+
+            <!-- 搜尋結果標題列與快速條件篩選 -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-1">
+                <div class="flex items-center gap-2">
+                    <h2 id="results-title" class="text-sm sm:text-base font-bold text-slate-800"></h2>
+                    <span id="results-count" class="text-xs font-medium text-slate-500"></span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer hover:bg-slate-50 select-none shadow-sm">
+                        <input id="filter-hide-register" type="checkbox" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500">
+                        <span>隱藏需登錄卡片</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer hover:bg-slate-50 select-none shadow-sm">
+                        <input id="filter-only-direct" type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                        <span>只看免登錄免切換（無腦刷）</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 排序推薦卡片清單 -->
+            <div id="results-list" class="space-y-3"></div>
+        </section>
+
+        <!-- ==================== Tab 2: 卡片總覽 (16家) ==================== -->
+        <section id="tab-overview" class="tab-panel hidden space-y-4 animate-fade-in">
+            <!-- 台新 × 新光 2027/01/01 合併公告橫幅 -->
+            <div class="bg-rose-50 border border-rose-200/90 rounded-2xl p-4 flex items-start gap-3">
+                <div class="text-2xl leading-none">🔔</div>
+                <div>
+                    <h3 class="text-sm font-bold text-rose-950">重要提醒：台新 × 新光將於 2027/01/01 正式合併</h3>
+                    <p class="text-xs text-rose-900/90 mt-1 leading-relaxed">
+                        2026/12/31 18:00 起新光網銀/App 停用；<b>2027/01/01 起新光寰宇卡、YOYO 卡直接適用「台新 Richart 卡」切換刷權益</b>，新光美麗華卡轉為「台新美麗華聯名卡」，OU 帳戶轉為台新 14 碼帳號（代碼 812）。
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button data-filter="all" class="overview-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm">全部 (16)</button>
+                        <button data-filter="richart" class="overview-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Richart 扣款 (10)</button>
+                        <button data-filter="self" class="overview-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">自行扣款 (6)</button>
+                        <button data-filter="jcb10" class="overview-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">🎯 JCB 10% 搶登錄名單</button>
+                        <button data-filter="attention" class="overview-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">⚠️ 需登錄/待確認卡片</button>
+                    </div>
+                    <input
+                        id="overview-search"
+                        type="text"
+                        placeholder="搜尋銀行或卡片..."
+                        class="w-full sm:w-52 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    />
+                </div>
+            </div>
+
+            <div id="overview-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ==================== Tab 3: 每月扣款日曆 ==================== -->
+        <section id="tab-calendar" class="tab-panel hidden space-y-4 animate-fade-in">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <div class="bg-indigo-50 border border-indigo-200/80 rounded-2xl p-4 flex items-start gap-3">
+                    <div class="text-2xl leading-none">🏦</div>
+                    <div>
+                        <h3 class="text-sm font-bold text-indigo-950">Richart 集中扣款（共 10 家銀行）</h3>
+                        <p class="text-xs text-indigo-800/90 mt-1 leading-relaxed">
+                            中信(2)、凱基(5)、國泰(11)、台新(18)、富邦(20)、華南(23)、元大(26)、遠東(28)、玉山(28)、土銀(未填)。每月請固定確認 Richart 餘額。
+                        </p>
+                    </div>
+                </div>
+                <div class="bg-amber-50 border border-amber-200/90 rounded-2xl p-4 flex items-start gap-3">
+                    <div class="text-2xl leading-none">⚠️</div>
+                    <div>
+                        <h3 class="text-sm font-bold text-amber-950">新光 OU 自扣（2027/1/1 併入台新）</h3>
+                        <p class="text-xs text-amber-900/90 mt-1 leading-relaxed">
+                            12/18 扣款前仍須留意新光 OU 餘額（現放 8 萬）；2027/1/1 合併後將轉為台新 14 碼帳號並整合進台新體系，跨年 12/31 18:00～1/2 維護期間請提前留現金。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-6">
+                <h2 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+                    <span>📅</span> 每月自動扣款／繳款時間軸（2 號 ～ 28 號）
+                </h2>
+                <div id="calendar-timeline" class="relative border-l-2 border-slate-200 ml-3 sm:ml-4 space-y-5 pb-2"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 編輯備註 Modal (取代 prompt/alert) -->
+    <div id="note-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-5 space-y-4 animate-fade-in">
+            <div class="flex items-center justify-between">
+                <h3 id="modal-title" class="text-base font-bold text-slate-900">編輯銀行備註</h3>
+                <button id="modal-close" type="button" class="text-slate-400 hover:text-slate-600 text-lg leading-none">✕</button>
+            </div>
+            <textarea
+                id="modal-textarea"
+                rows="4"
+                placeholder="輸入自訂備註（會儲存在你的瀏覽器中）..."
+                class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            ></textarea>
+            <div class="flex justify-end gap-2">
+                <button id="modal-cancel" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">取消</button>
+                <button id="modal-save" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm">儲存備註</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
+        個人信用卡優惠速查 v3.1（查證基準日 2026/12/10）・備註儲存於本機瀏覽器・實際回饋以各銀行最新公告為準
+    </footer>
+
+    <script>
+        // =========================================================================
+        // 1. 狀態管理 (State)
+        // =========================================================================
+        const USD_TO_TWD = 32.5;
+        const FOREIGN_FEE_RATE = 0.015; // 1.5% 海外交易手續費
+        const STORAGE_KEY_NOTES = 'my_cc_custom_notes_v3';
+
+        const state = {
+            dbsAuto: true,        // 星展帳戶自扣（傳說對決 10% 必要條件）
+            esunAuto: false,      // 玉山臺幣自扣（預設 Richart 扣款）
+            cubeLevel2: false,    // 國泰 CUBE Level 2（預設 Level 1）
+            sportMet: true,       // 永豐 SPORT 運動達標（大咖 DACARD App）
+            currency: 'TWD',      // 'TWD' | 'USD'
+            query: '',
+            amount: '',
+            hideRegister: false,
+            onlyDirect: false,
+            activeTab: 'search',
+            overviewFilter: 'all',
+            overviewSearch: '',
+            customNotes: {},
+            editingBankId: null
+        };
+
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY_NOTES);
+            if (saved) state.customNotes = JSON.parse(saved);
+        } catch (e) {
+            state.customNotes = {};
+        }
+
+        // =========================================================================
+        // 2. 常用通路快選按鈕
+        // =========================================================================
+        const QUICK_CHIPS = [
+            { label: 'LINE Pay', query: 'LINE Pay' },
+            { label: '街口支付', query: '街口' },
+            { label: '全支付', query: '全支付' },
+            { label: '悠遊付', query: '悠遊付' },
+            { label: '台灣 Pay', query: '台灣Pay' },
+            { label: 'Apple Pay', query: 'Apple Pay' },
+            { label: 'Google Pay', query: 'Google Pay' },
+            { label: '全聯', query: '全聯' },
+            { label: 'Costco 好市多', query: 'Costco' },
+            { label: '蝦皮', query: '蝦皮' },
+            { label: 'momo', query: 'momo' },
+            { label: 'PChome', query: 'PChome' },
+            { label: '酷澎', query: '酷澎' },
+            { label: '淘寶', query: '淘寶' },
+            { label: 'Steam', query: 'Steam' },
+            { label: 'Humble Bundle', query: 'Humble Bundle' },
+            { label: '外送', query: '外送' },
+            { label: '餐飲聚餐', query: '餐飲' },
+            { label: '咖啡手搖', query: '咖啡' },
+            { label: '超商', query: '超商' },
+            { label: '加油/高鐵', query: '高鐵' },
+            { label: '影城/影音', query: '影城' },
+            { label: '日本旅遊', query: '日本' },
+            { label: '悠遊卡加值', query: '悠遊卡加值' },
+            { label: '一般無腦刷', query: '一般消費' }
+        ];
+
+        // =========================================================================
+        // 3. 16 家銀行優惠資料庫 (v3.1：嚴格拆分校對版，無重複、無跨回饋率誤判)
+        // reqType: 'register' (紅：需登錄) | 'switch' (黃：需切換/勾選) | 'qualify' (紫：需門檻/條件) | 'direct' (綠：免登錄免切換)
+        // =========================================================================
+        const OFFERS_DATA = [
+            // --- 凱基 KGI ---
+            {
+                id: 'kgi-mofun',
+                bank: '凱基 KGI',
+                card: '魔 FUN 卡 (V・請確認卡面)',
+                getRate: () => 50,
+                cap: 1000,
+                capNote: '影城最高 50%（日上限 250 / 期上限 500 點）；影音上限 150 點',
+                reqType: 'qualify',
+                reqLabel: '🎯 需當期消費滿 $3,000',
+                reqDetail: '需先確認實體卡面是否為「魔 FUN 悠遊御璽卡」！當期一般消費滿 NT$3,000，連鎖影城＆線上影音（Netflix/Spotify/YouTube/Disney+/KKBOX）直刷享 50%（不含行動支付，至 2026/12/31）。',
+                account: 'Richart（5號扣）',
+                description: '全台連鎖影城最高 50%（每期上限 500 點）、指定線上影音平台 50%（每期上限 150 點）。',
+                keywords: ['影城', '電影', '威秀', '秀泰', '國賓', '影音', 'netflix', 'disney+', 'spotify', 'youtube', '凱基', 'kgi']
+            },
+
+            // --- 上海商銀 ---
+            {
+                id: 'scsb-minion-movie',
+                bank: '上海商銀',
+                card: '小小兵回饋卡 (M)',
+                getRate: () => 12,
+                cap: 1666,
+                capNote: '六大影城 12%（每期上限 $200，刷 $1,666）',
+                reqType: 'direct',
+                reqLabel: '✅ 已符上海自扣免登錄',
+                reqDetail: '須設定上海帳戶自動扣繳（你已符合，內放 30 萬），免登錄即享威秀、秀泰、新光、國賓、in89、喜樂時代影城 12%（至 2026/12/31）。',
+                account: '上海自扣（14號繳）',
+                description: '六大連鎖影城（威秀/秀泰/新光/國賓/in89/喜樂時代）享 12% 現金回饋，每期上限 $200。',
+                keywords: ['影城', '電影', '威秀', '秀泰', '國賓', '新光影城', '上海', '小小兵']
+            },
+            {
+                id: 'scsb-pxpayplus',
+                bank: '上海商銀',
+                card: '小小兵 / Teresa（全卡活動）',
+                getRate: () => 5,
+                cap: 4000,
+                capNote: '全支付最高 5% 全點（活動至 2027/01/03）',
+                reqType: 'qualify',
+                reqLabel: '🎯 活動至 2027/01/03（依當期名額）',
+                reqDetail: '活動至 2027/01/03，綁定全支付消費最高享 5% 全點回饋（實際上限與排除通路依全支付 App 當月公告為準）。',
+                account: '上海自扣（14號繳）',
+                description: '全支付綁定上海商銀信用卡消費，最高享 5% 全點回饋（活動至 2027/01/03）。',
+                keywords: ['全支付', '行動支付', '全聯', '上海', '小小兵', 'teresa']
+            },
+            {
+                id: 'scsb-taiwanpay',
+                bank: '上海商銀',
+                card: '小小兵 / Teresa（全卡活動）',
+                getRate: () => 5,
+                cap: null,
+                capNote: '台灣 Pay 登錄 5%（活動至 2027/01/31）',
+                reqType: 'register',
+                reqLabel: '⚠️ 需登錄（至 2027/01/31）',
+                reqDetail: '須於活動網頁登錄，綁定台灣行動支付（台灣 Pay）消費享 5% 回饋（至 2027/01/31）。',
+                account: '上海自扣（14號繳）',
+                description: '綁定台灣 Pay 掃碼消費，登錄最高享 5% 回饋。',
+                keywords: ['台灣pay', '台灣 pay', 'twqr', '行動支付', '上海']
+            },
+            {
+                id: 'scsb-minion-cvs',
+                bank: '上海商銀',
+                card: '小小兵回饋卡 (M)',
+                getRate: () => 5,
+                cap: 4000,
+                capNote: '超商行動支付 5%（上限 $200，須累刷 $5,000）',
+                reqType: 'register',
+                reqLabel: '⚠️ 需當月登錄＋累刷 $5,000',
+                reqDetail: '須上海自扣（已符合）＋當月登錄＋當月一般消費累滿 $5,000，7-11(icash Pay) / 全家(全盈+PAY) 享 5%，每月上限 $200（至 2026/12/31）。',
+                account: '上海自扣（14號繳）',
+                description: '7-11 綁 icash Pay、全家綁全盈+PAY 享 5% 現金回饋。',
+                keywords: ['超商', '7-11', '全家', 'icash pay', '全盈', '上海', '小小兵']
+            },
+            {
+                id: 'scsb-teresa',
+                bank: '上海商銀',
+                card: 'Teresa 悠遊極緻卡 (JY)',
+                getRate: () => 3.8,
+                cap: 10000,
+                capNote: '指定網購＆泰式料理 3.8%（月上限 $380，刷 $10,000）',
+                reqType: 'direct',
+                reqLabel: '✅ 免登錄直接刷',
+                reqDetail: '免登錄免切換；指定網購與泰式料理享 3.8%（上限 $380/月）。一般餐廳非泰式僅 0.8%。',
+                account: '上海自扣（14號繳）',
+                description: '指定網購與泰式料理 3.8%（上限 $380/月）。',
+                keywords: ['網購', '泰式', '泰式料理', '上海', 'teresa']
+            },
+
+            // --- 星展 DBS ---
+            {
+                id: 'dbs-aov',
+                bank: '星展 DBS',
+                card: '傳說對決聯名卡 (V)',
+                getRate: (s) => s.dbsAuto ? 10 : 1,
+                cap: 5555,
+                capNote: '精選通路 10%（加碼上限 500 點，刷 $5,555；無星展自扣僅 1%）',
+                reqType: 'qualify',
+                reqLabel: '🎯 須綁定「星展帳戶」自扣',
+                reqDetail: '官方規定須以星展銀行帳戶設定信用卡自動轉帳付款才享 9% 加碼（未設自扣僅 1%，至 2026/12/31）。速食門市須透過有傳回店名的支付方式避開小額支付排除。',
+                account: '星展（3結/21繳）',
+                description: '生活玩家精選 10%：蝦皮、淘寶、Uber Eats、foodpanda、App Store、Google Play、Steam、Nintendo、PlayStation、Netflix、Disney+、YouTube Premium、Spotify、麥當勞/肯德基/必勝客/摩斯/拿坡里。',
+                keywords: ['蝦皮', '淘寶', '外送', 'ubereats', 'uber eats', 'foodpanda', 'app store', 'google play', 'steam', 'nintendo', 'switch', 'playstation', 'ps5', 'netflix', 'disney+', 'youtube', 'spotify', '影音', '麥當勞', '肯德基', '必勝客', 'pizzahut', '摩斯', '速食', '遊戲', '星展', '傳說對決']
+            },
+            {
+                id: 'dbs-eco-overseas',
+                bank: '星展 DBS',
+                card: 'eco 永續極簡卡 (M・海外實體)',
+                getRate: () => 5,
+                cap: 15000,
+                capNote: '日韓泰新美洲「實體」5%（加碼上限 600 點，刷 $15,000）',
+                reqType: 'direct',
+                reqLabel: '✅ 免登錄直接刷（限海外實體）',
+                reqDetail: '限日本、韓國、泰國、新加坡、美洲「實體商店」刷卡消費（不含網購），免登錄直接享 5%（至 2026/12/31）。',
+                account: '星展（3結/21繳）',
+                description: '日本、韓國、泰國、新加坡、美洲實體商店刷卡 5% 現金紅利。',
+                keywords: ['日本', '日本旅遊', '日本實體', '韓國', '泰國', '新加坡', '美國', '海外實體', '旅遊', '星展', 'eco']
+            },
+            {
+                id: 'dbs-eco-domestic',
+                bank: '星展 DBS',
+                card: 'eco 永續極簡卡 (M・國內一般/超商街口)',
+                getRate: () => 1,
+                cap: null,
+                capNote: '國內一般/保費/超商街口 1% 無上限',
+                reqType: 'direct',
+                reqLabel: '✅ 免登錄直接刷',
+                reqDetail: '國內一般消費、保費與超商綁街口支付均為 1% 現金紅利無上限（海外實體才是 5%）。',
+                account: '星展（3結/21繳）',
+                description: '國內一般消費、保費、超商街口支付 1% 無上限（適合當超商街口保底卡）。',
+                keywords: ['保費', '超商', '7-11', '全家', '街口', '一般消費', '無腦刷', '星展', 'eco']
+            },
+
+            // --- 台新銀行 (Richart 卡 7+1 切換刷，至 2027/12/31) ---
+            {
+                id: 'taishin-chill-10',
+                bank: '台新銀行',
+                card: 'Richart 卡（Chill 刷・餐飲手搖）',
+                getRate: () => 10,
+                cap: null,
+                capNote: '「Chill 刷」指定餐飲手搖 10%（至 2026/12/31）',
+                reqType: 'switch',
+                reqLabel: '🔄 需當日切換「Chill 刷」',
+                reqDetail: '已符 Richart 自扣升級資格！刷卡當日 23:59 前於 Richart Life App 切換至「Chill 刷」（期間限定至 2026/12/31）。',
+                account: 'Richart（18號扣）',
+                description: '「Chill 刷」指定餐飲手搖 10%：50嵐、得正、五桐號、龜記、CAFE!N、海底撈、屋馬、茶六、詹記、貳樓。',
+                keywords: ['50嵐', '得正', '五桐號', '龜記', 'cafe!n', '咖啡', '手搖', '飲料', '海底撈', '屋馬', '茶六', '貳樓', '餐飲', '餐廳', '台新', '太陽', 'gogo', 'richart']
+            },
+            {
+                id: 'taishin-chill-5',
+                bank: '台新銀行',
+                card: 'Richart 卡（Chill 刷・影音運動）',
+                getRate: () => 5,
+                cap: null,
+                capNote: '「Chill 刷」指定影音/娛樂/運動 5%（至 2026/12/31）',
+                reqType: 'switch',
+                reqLabel: '🔄 需當日切換「Chill 刷」',
+                reqDetail: '刷卡當日 23:59 前切換至「Chill 刷」，指定影音、娛樂與運動健身通路享 5%（至 2026/12/31）。',
+                account: 'Richart（18號扣）',
+                description: '「Chill 刷」娛樂運動 5%：Netflix、Disney+、巴哈姆特、Pinkoi、World Gym、健身工廠、Nike、Adidas、New Balance。',
+                keywords: ['netflix', 'disney+', '影音', 'nike', 'adidas', '運動', '健身', '台新', '太陽', 'gogo', 'richart']
+            },
+            {
+                id: 'taishin-pay-taishinpay',
+                bank: '台新銀行',
+                card: 'Richart 卡（Pay 著刷・台新 Pay）',
+                getRate: () => 3.8,
+                cap: null,
+                capNote: '「Pay 著刷」台新 Pay / Pay+ 3.8% 無上限（至 2027/12/31）',
+                reqType: 'switch',
+                reqLabel: '🔄 需當日切換「Pay 著刷」',
+                reqDetail: '當日 23:59 前於 Richart Life App 切換至「Pay 著刷」，以台新 Pay / 台新 Pay+ 付款享 3.8% 台新 Point 無上限（一路適用至 2027/12/31）。',
+                account: 'Richart（18號扣）',
+                description: '「Pay 著刷」台新 Pay 3.8% 無上限：7-11、全家、新光三越、康是美、IKEA、NET、TWQR 台灣 Pay（麥當勞、美廉社、燦坤、全國電子）；台新 Pay+ 日韓再免 1.5%。',
+                keywords: ['台新pay', '台灣pay', '台灣 pay', 'twqr', '超商', '7-11', '全家', '新光三越', '麥當勞', 'ikea', 'net', '行動支付', '台新', '太陽', 'gogo']
+            },
+            {
+                id: 'taishin-pay-linepay',
+                bank: '台新銀行',
+                card: 'Richart 卡（Pay 著刷・LINE Pay）',
+                getRate: () => 2.3,
+                cap: null,
+                capNote: '「Pay 著刷」LINE Pay / 全盈+PAY 2.3% 無上限（至 2027/12/31）',
+                reqType: 'switch',
+                reqLabel: '🔄 需當日切換「Pay 著刷」',
+                reqDetail: '當日 23:59 前切換至「Pay 著刷」，綁定 LINE Pay 或全盈+PAY 享 2.3% 台新 Point 無上限（大額 LINE Pay 首選備案，適用至 2027/12/31）。',
+                account: 'Richart（18號扣）',
+                description: '「Pay 著刷」LINE Pay、全盈+PAY 享 2.3% 無上限（不受登錄名額或 $6,000 上限限制）。',
+                keywords: ['line pay', 'linepay', '全盈', '行動支付', '台新', '太陽', 'gogo']
+            },
+            {
+                id: 'taishin-travel',
+                bank: '台新銀行',
+                card: 'Richart 卡（玩旅刷）',
+                getRate: () => 3.3,
+                cap: null,
+                capNote: '「玩旅刷」海外實體/線上 3.3% 無上限（至 2027/12/31）',
+                reqType: 'switch',
+                reqLabel: '🔄 需當日切換「玩旅刷」',
+                reqDetail: '當日 23:59 前於 Richart Life App 切換至「玩旅刷」；海外實體與線上刷卡（含 Humble Bundle、歐洲）皆享 3.3% 無上限（至 2027/12/31）。',
+                account: 'Richart（18號扣）',
+                description: '「玩旅刷」3.3% 無上限：海外實體與線上刷卡（Humble Bundle 等）、航空、訂房網（Agoda/Booking/Klook/KKday）、海外交通（Suica/ICOCA/Grab/Uber）。',
+                keywords: ['humble bundle', 'humble', '海外', '國外網購', '海外實體', '日本', '日本旅遊', '韓國', '歐洲', '美國', '機票', '訂房', 'agoda', 'klook', 'suica', '旅遊', '台新', '太陽', 'gogo']
+            },
+            {
+                id: 'taishin-digital',
+                bank: '台新銀行',
+                card: 'Richart 卡（數趣刷）',
+                getRate: () => 3.3,
+                cap: null,
+                capNote: '「數趣刷」網購/遊戲/AI 3.3% 無上限（至 2027/12/31）',
+                reqType: 'switch',
+                reqLabel: '🔄 需當日切換「數趣刷」',
+                reqDetail: '當日 23:59 前切換至「數趣刷」，網購、遊戲影音與 AI 工具皆享 3.3% 無上限（至 2027/12/31）。',
+                account: 'Richart（18號扣）',
+                description: '「數趣刷」3.3% 無上限：蝦皮、momo、酷澎、PChome、淘寶、Amazon、博客來、Steam、PS、Nintendo、Netflix、Disney+、AI 訂閱（ChatGPT/Claude/Notion）。',
+                keywords: ['蝦皮', 'momo', '酷澎', 'coupang', 'pchome', '淘寶', 'amazon', '網購', 'steam', 'playstation', 'nintendo', '遊戲', 'netflix', 'disney+', '影音', 'ai', 'chatgpt', '台新', '太陽', 'gogo']
+            },
+            {
+                id: 'taishin-dining',
+                bank: '台新銀行',
+                card: 'Richart 卡（好饗刷）',
+                getRate: () => 3.3,
+                cap: null,
+                capNote: '「好饗刷」全台餐飲/外送 3.3% 無上限（至 2027/12/31）',
+                reqType: 'switch',
+                reqLabel: '🔄 需當日切換「好饗刷」',
+                reqDetail: '當日 23:59 前切換至「好饗刷」，全台餐飲、外送與售票娛樂享 3.3% 無上限（至 2027/12/31）。',
+                account: 'Richart（18號扣）',
+                description: '「好饗刷」3.3% 無上限：全臺餐飲、王品瘋 Pay、Uber Eats、foodpanda、拓元/KKTIX/年代售票、指定飯店、錢櫃/好樂迪 KTV。',
+                keywords: ['餐飲', '餐廳', '聚餐', '王品', '外送', 'ubereats', 'uber eats', 'foodpanda', 'ktv', '售票', '台新', '太陽', 'gogo']
+            },
+            {
+                id: 'taishin-daily',
+                bank: '台新銀行',
+                card: 'Richart 卡（天天刷）',
+                getRate: () => 3.3,
+                cap: null,
+                capNote: '「天天刷」交通/加油/藥妝 3.3% 無上限（至 2027/12/31）',
+                reqType: 'switch',
+                reqLabel: '🔄 需當日切換「天天刷」',
+                reqDetail: '當日 23:59 前切換至「天天刷」；2027/01/01 起你的新光寰宇/YOYO 卡亦併入適用此權益。',
+                account: 'Richart（18號扣）',
+                description: '「天天刷」3.3% 無上限：高鐵、台鐵、Uber、台灣大車隊、中油直營、全國加油、寶雅、康是美、屈臣氏、大樹藥局、唐吉訶德、LOPIA。',
+                keywords: ['高鐵', '台鐵', '交通', 'uber', '中油', '加油', '停車', '寶雅', '康是美', '屈臣氏', '藥妝', '唐吉訶德', 'lopia', '台新', '太陽', 'gogo']
+            },
+            {
+                id: 'taishin-big',
+                bank: '台新銀行',
+                card: 'Richart 卡（大筆刷）',
+                getRate: () => 3.3,
+                cap: null,
+                capNote: '「大筆刷」百貨/家居/服飾 3.3% 無上限（至 2027/12/31）',
+                reqType: 'switch',
+                reqLabel: '🔄 需當日切換「大筆刷」',
+                reqDetail: '當日 23:59 前切換至「大筆刷」，各大百貨、Outlet 與服飾家居 3.3% 無上限（至 2027/12/31）。',
+                account: 'Richart（18號扣）',
+                description: '「大筆刷」3.3% 無上限：新光三越(含skm pay)、SOGO、遠百、微風、101、巨城、誠品、三創、LaLaport、IKEA、UNIQLO、GU、ZARA、NET。',
+                keywords: ['百貨', '新光三越', 'sogo', '遠百', 'lalaport', 'ikea', 'uniqlo', 'gu', 'zara', 'net', '服飾', '台新', '太陽', 'gogo']
+            },
+            {
+                id: 'taishin-holiday',
+                bank: '台新銀行',
+                card: 'Richart 卡（假日刷）',
+                getRate: () => 2,
+                cap: null,
+                capNote: '「假日刷」國定例假日不限通路 2% 無上限（至 2027/12/31）',
+                reqType: 'switch',
+                reqLabel: '🔄 需當日切換「假日刷」',
+                reqDetail: '限國內國定例假日，當日切換至「假日刷」不限通路（含保費、LINE Pay、全盈+PAY）享 2% 無上限。',
+                account: 'Richart（18號扣）',
+                description: '「假日刷」2% 無上限：週末與國定假日國內一般消費、保費、LINE Pay 皆適用。',
+                keywords: ['假日', '保費', '一般消費', '無腦刷', 'line pay', 'linepay', '台新', '太陽', 'gogo']
+            },
+
+            // --- 永豐銀行 ---
+            {
+                id: 'sinopac-sport',
+                bank: '永豐銀行',
+                card: 'SPORT 卡 (M)',
+                getRate: (s) => s.sportMet ? 5 : 1,
+                cap: 5000,
+                capNote: '達標前 $5,000 享 5%、$5,001~$10,000 享 4%（日曆月）',
+                reqType: 'qualify',
+                reqLabel: '🎯 需「大咖 App」運動達標',
+                reqDetail: '原汗水不白流 App 已下架，須改用「大咖 DACARD APP」啟用運動數據＋電子帳單＋月達 10,000 大卡或 10 次畫圈（2026H2 已調降為前 $5,000 享 5%、後 $5,000 享 4%）。',
+                account: '永豐大戶自扣（3號扣）',
+                description: 'Apple Pay / Google Pay / Samsung Pay / Garmin Pay、App Store、Google Play、Steam、Nintendo、PlayStation、指定運動健身與醫藥保健。',
+                keywords: ['apple pay', 'google pay', 'samsung pay', 'garmin pay', '行動支付', 'app store', 'google play', 'humble bundle', 'humble', 'steam', 'nintendo', 'playstation', '遊戲', '藥妝', '永豐', 'sport']
+            },
+            {
+                id: 'sinopac-dawho-overseas',
+                bank: '永豐銀行',
+                card: '大戶現金回饋卡 (V・國外)',
+                getRate: () => 4.5,
+                cap: 16000,
+                capNote: '大戶等級國外 4.5%（加碼 2.5% 與國內共用上限 $400，刷 $16,000）',
+                reqType: 'direct',
+                reqLabel: '✅ 已符大戶等級免切換（至 2027/1/31）',
+                reqDetail: '大改版升級！你大戶帳戶放 30 萬＋自扣已符「大戶等級」，2027/01/31 前不再限七大通路，國外一般消費（實體/線上）直接拿 4.5%（基本 2% 無上限 + 加碼 2.5% 上限 $400/月）。',
+                account: '永豐大戶自扣（3號扣）',
+                description: '國外實體與海外線上消費（含 Humble Bundle、國外網站、旅遊）免切換直接 4.5%（扣 1.5% 手續費淨賺 3%！）。',
+                keywords: ['humble bundle', 'humble', '海外', '國外網購', '海外實體', '日本', '日本旅遊', '韓國', '歐洲', '美國', 'steam', '旅遊', '永豐', '大戶']
+            },
+            {
+                id: 'sinopac-dawho-domestic',
+                bank: '永豐銀行',
+                card: '大戶現金回饋卡 (V・國內)',
+                getRate: () => 3.5,
+                cap: 16000,
+                capNote: '大戶等級國內全通路 3.5%（加碼上限 $400/月，刷 $16,000）',
+                reqType: 'direct',
+                reqLabel: '✅ 已符大戶等級免切換（至 2027/1/31）',
+                reqDetail: '國內最強無腦刷！大戶帳戶放 30 萬＋自扣免切換免登錄，2027/01/31 前國內一般消費全通路直接享 3.5%（加碼 2.5% 與國外共用上限 $400/帳單月）。',
+                account: '永豐大戶自扣（3號扣）',
+                description: '國內一般消費全通路免切換 3.5%（每月前 $16,000），包含一般實體店、網購、餐飲、學費、停車大聲公等。',
+                keywords: ['一般消費', '無腦刷', '網購', 'pchome', 'momo', '蝦皮', '餐飲', '餐廳', '加油', '高鐵', '停車', '大聲公', '學費', '百貨', '永豐', '大戶']
+            },
+            {
+                id: 'sinopac-dawho-easycard',
+                bank: '永豐銀行',
+                card: '大戶現金回饋卡 (V・悠遊卡加值)',
+                getRate: () => 3,
+                cap: 3333,
+                capNote: '悠遊卡自動加值 3%（上限 $100/月，可加值 $3,333）',
+                reqType: 'direct',
+                reqLabel: '✅ 已符大戶等級免登錄（至 2027/1/31）',
+                reqDetail: '大戶等級免搶登錄，悠遊卡自動加值直接享 3% 現金回饋（上限 $100/帳單月）。',
+                account: '永豐大戶自扣（3號扣）',
+                description: '悠遊卡自動加值免搶名額直接 3% 現金回饋（每月可自動加值 6 次 $500 拿滿）。',
+                keywords: ['悠遊卡加值', '悠遊卡', '自動加值', '交通', '永豐', '大戶']
+            },
+            {
+                id: 'sinopac-daway',
+                bank: '永豐銀行',
+                card: 'DAWAY 卡 (V・國內 LINE Pay)',
+                getRate: () => 2,
+                cap: 20000,
+                capNote: '國內 LINE Pay 2%（加碼上限 300 點，刷 $20,000）',
+                reqType: 'qualify',
+                reqLabel: '🎯 需符 DAWAY GO 等級',
+                reqDetail: '須完成永豐自扣＋電子帳單＋網銀會員＋投資屬性問卷。國內綁 LINE Pay 享 2% LINE POINTS（17~16 號請款週期；國內非 LINE Pay 僅 0.5%）。',
+                account: '永豐大戶自扣（3號扣）',
+                description: '國內綁定 LINE Pay 享 2% LINE POINTS 回饋（上限 $20,000）。',
+                keywords: ['line pay', 'linepay', '行動支付', '永豐', 'daway', '大衛']
+            },
+            {
+                id: 'sinopac-daway-overseas',
+                bank: '永豐銀行',
+                card: 'DAWAY 卡 (V・國外一般)',
+                getRate: () => 2.5,
+                cap: null,
+                capNote: '國外一般消費 2.5% 無上限（國外 LINE Pay 最高 4%）',
+                reqType: 'qualify',
+                reqLabel: '🎯 需符 DAWAY GO 等級',
+                reqDetail: '國外一般消費享 2.5% LINE POINTS 無上限；國外綁 LINE Pay 可再加碼 1.5% 達 4%（與國內共用 300 點上限）。',
+                account: '永豐大戶自扣（3號扣）',
+                description: '國外消費 2.5% LINE POINTS 無上限（大額海外備用，優先仍建議用永豐大戶 4.5% 或台新玩旅刷 3.3%）。',
+                keywords: ['海外', '國外網購', '海外實體', '永豐', 'daway', '大衛']
+            },
+
+            // --- 玉山銀行 (受 esunAuto 影響) ---
+            {
+                id: 'esun-ubear-sub',
+                bank: '玉山銀行',
+                card: 'U Bear 卡 (M・數位訂閱)',
+                getRate: () => 10,
+                cap: 1000,
+                capNote: '指定數位訂閱 10%（每期上限 $100，刷 $1,000）',
+                reqType: 'direct',
+                reqLabel: '✅ 免登錄直接刷（至 2027/2/28）',
+                reqDetail: '免登錄免切換，適用至 2027/02/28。直接綁卡扣款指定串流與遊戲訂閱享 10%。',
+                account: 'Richart（28號扣）',
+                description: 'Netflix、Disney+、Spotify、Nintendo、PlayStation 等指定數位訂閱平台最高 10% 現金回饋。',
+                keywords: ['影音', 'netflix', 'disney+', 'spotify', 'nintendo', 'playstation', '遊戲', '玉山', 'ubear']
+            },
+            {
+                id: 'esun-kumamon-store',
+                bank: '玉山銀行',
+                card: '熊本熊卡 (JY・日本指定商店)',
+                getRate: () => 8.5,
+                cap: 8333,
+                capNote: '日本指定商店 8.5%（加碼上限 $500，刷 $8,333）',
+                reqType: 'register',
+                reqLabel: '⚠️ 需每年登錄一次',
+                reqDetail: '日本指定商店（BicCamera、Yodobashi、松本清、唐吉訶德、大國藥妝、無印、LaLaport、東橫INN 等）須每年登錄一次才享加碼 6%（共 8.5%，不限玉山自扣）。',
+                account: 'Richart（28號扣）',
+                description: '日本指定藥妝/電器/飯店等特店最高 8.5% 現金回饋。',
+                keywords: ['日本', '日本旅遊', '日本實體', '唐吉訶德', '藥妝', '玉山', '熊本熊']
+            },
+            {
+                id: 'esun-kumamon-paypay',
+                bank: '玉山銀行',
+                card: '熊本熊卡 (JY・日本 PayPay)',
+                getRate: () => 5,
+                cap: 2857,
+                capNote: '玉山 Wallet 綁日本 PayPay 最高 5%（含免 1.5% 手續費）',
+                reqType: 'direct',
+                reqLabel: '✅ 免登錄直接刷（透過玉山 Wallet）',
+                reqDetail: '透過玉山 Wallet App 掃日本 PayPay 享 3.5% 現金回饋（季上限 $100）＋免 1.5% 海外手續費 ＝ 最高 5%。',
+                account: 'Richart（28號扣）',
+                description: '日本旅遊掃 PayPay 專用，免 1.5% 手續費再拿 3.5% 回饋。',
+                keywords: ['paypay', '日本', '日本旅遊', '玉山', '熊本熊']
+            },
+            {
+                id: 'esun-kumamon-jp',
+                bank: '玉山銀行',
+                card: '熊本熊卡 (JY・日本一般消費)',
+                getRate: () => 2.5,
+                cap: null,
+                capNote: '日本一般消費 2.5% 現金回饋無上限',
+                reqType: 'direct',
+                reqLabel: '✅ 免登錄免自扣無上限',
+                reqDetail: '日本地區一般消費 2.5% 現金回饋無上限（不受玉山自扣限制；非日本海外消費不適用）。',
+                account: 'Richart（28號扣）',
+                description: '日本一般實體與日幣消費 2.5% 無上限。',
+                keywords: ['日本', '日本旅遊', '日本實體', '玉山', '熊本熊']
+            },
+            {
+                id: 'esun-pi-app',
+                bank: '玉山銀行',
+                card: 'Pi 拍錢包卡 (M)',
+                getRate: (s) => s.esunAuto ? 5 : 1,
+                cap: 6000,
+                capNote: '綁 Pi App 滿 $499 享 5%（須登錄＋玉山自扣；無自扣僅 1%）',
+                reqType: 'register',
+                reqLabel: '⚠️ 需登錄＋玉山自扣（至 2027/2/28）',
+                reqDetail: '2026/9/1～2027/2/28 綁 Pi 拍錢包 App 單筆滿 $499 享 5% P 幣（月上限 300 點），須登錄且「玉山帳戶自扣」才拿得到；未設自扣僅 1%。',
+                account: 'Richart（28號扣）',
+                description: '綁定 Pi 拍錢包 App 單筆滿 $499 享 5% P 幣；一般消費滿 3 萬登錄享 3%。',
+                keywords: ['pi', 'pi拍錢包', '行動支付', '玉山']
+            },
+            {
+                id: 'esun-unicard',
+                bank: '玉山銀行',
+                card: 'Unicard (M)',
+                getRate: (s) => s.esunAuto ? 3.5 : 2.8,
+                cap: null,
+                capNote: '任意選 8 家（目前無自扣 2.8% / 改玉山自扣 3.5%）',
+                reqType: 'switch',
+                reqLabel: '🔄 需於 App 勾選通路（每月可換）',
+                reqDetail: '目前用 Richart 扣款會少 0.7% 基礎回饋（僅 2.8%）；改設玉山臺幣自扣可變 3.5%（UP 選為 3.8%/4.5%）。記得在玉山 Wallet 確認 8 家任意選名單。',
+                account: 'Richart（28號扣）',
+                description: '目前已選：LINE Pay、中油、淘寶(限M卡)、全盈+PAY、家樂福、美麗華、悠遊付、高鐵；百大通路亦涵蓋全支付、街口、全聯、蝦皮、momo 等。',
+                keywords: ['line pay', 'linepay', '街口', '全支付', '悠遊付', '全盈', '行動支付', '全聯', '家樂福', '中油', '加油', '高鐵', '交通', '淘寶', '蝦皮', 'momo', '美麗華', '玉山', 'unicard']
+            },
+            {
+                id: 'esun-ubear-online',
+                bank: '玉山銀行',
+                card: 'U Bear 卡 (M・網購/支付)',
+                getRate: (s) => s.esunAuto ? 3.0 : 2.5,
+                cap: 7500,
+                capNote: '網購/支付（無自扣 2.5% / 玉山自扣 3.0%，加碼上限 $150 刷 $7,500）',
+                reqType: 'direct',
+                reqLabel: '✅ 免登錄免切換（至 2027/2/28）',
+                reqDetail: '免登錄免切換（適用至 2027/02/28）；目前非玉山自扣少 0.5% 基礎回饋（為 2.5%），改設玉山自扣可恢復 3.0%。',
+                account: 'Richart（28號扣）',
+                description: '網購（PChome/momo/蝦皮/海外線上）與行動支付（LINE Pay/街口/悠遊付）免切換直接回饋。',
+                keywords: ['line pay', 'linepay', '街口', '悠遊付', '行動支付', 'pchome', 'momo', '蝦皮', '網購', 'humble bundle', 'humble', 'steam', '海外', '國外網購', '玉山', 'ubear']
+            },
+
+            // --- 聯邦銀行 ---
+            {
+                id: 'ubot-line-even',
+                bank: '聯邦銀行',
+                card: '賴點卡 (V・偶數日 LINE Pay)',
+                getRate: () => 6,
+                cap: 3000,
+                capNote: '偶數日 LINE Pay 滿 $100 享 6%（月上限 150 點，刷 $3,000）',
+                reqType: 'qualify',
+                reqLabel: '🎯 限「偶數日」＋LINE Pay 滿 $100',
+                reqDetail: '2026H2 新制！原餐廳與咖啡手搖整合為「偶數日」以 LINE Pay 綁賴點卡單筆滿 $100 享基本 1% + 加碼 5% = 6%（免登錄但總量有限，月上限 150 點，至 2026/12/31）。',
+                account: 'New New Bank 自扣（23號繳）',
+                description: '偶數日 LINE Pay 6%：王品、海底撈、築間、壽司郎、麥當勞、星巴克、路易莎、cama、50嵐、得正、麻古、可不可、屈臣氏、寶雅、唐吉訶德、迪卡儂、IKEA、HOLA。',
+                keywords: ['line pay', 'linepay', '餐飲', '餐廳', '聚餐', '王品', '海底撈', '築間', '壽司郎', '麥當勞', '咖啡', '星巴克', '路易莎', 'cama', '手搖', '飲料', '50嵐', '得正', '麻古', '可不可', '屈臣氏', '寶雅', 'ikea', '聯邦', '賴點']
+            },
+            {
+                id: 'ubot-jihe-jp',
+                bank: '聯邦銀行',
+                card: '吉鶴卡 (JY・日本 QUICPay)',
+                getRate: () => 5,
+                cap: null,
+                capNote: '日本實體 QUICPay (Apple/Google Pay) 5%；日幣一般 2.5% 無上限',
+                reqType: 'direct',
+                reqLabel: '✅ 免登錄直接刷（限日本實體）',
+                reqDetail: '限日本實體商店以 Apple Pay / Google Pay 透過 QUICPay 感應享最高 5%（國內 Apple Pay 僅 1%~1.3%）。日幣一般消費 2.5% 無上限。',
+                account: 'New New Bank 自扣（23號繳）',
+                description: '日本實體 QUICPay 感應 5%、日本指定熱門商店再加碼 3%（上限 $600）、日幣一般 2.5% 無上限。',
+                keywords: ['日本', '日本旅遊', '日本實體', 'quicpay', '聯邦', '吉鶴']
+            },
+            {
+                id: 'ubot-line-overseas',
+                bank: '聯邦銀行',
+                card: '賴點卡 (V・海外)',
+                getRate: () => 3,
+                cap: null,
+                capNote: '海外消費 3% LINE POINTS 無上限',
+                reqType: 'direct',
+                reqLabel: '✅ 已符聯邦自扣免登錄',
+                reqDetail: '已設 New New Bank 自扣（內放 15 萬享 2%），海外消費（實體與線上）享 3% LINE POINTS 無上限（國內一般 1%）。',
+                account: 'New New Bank 自扣（23號繳）',
+                description: '海外實體與海外線上消費 3% LINE POINTS 無上限，國內一般消費 1%。',
+                keywords: ['海外', '國外網購', '海外實體', 'humble bundle', 'humble', '日本', '韓國', '歐洲', '美國', '旅遊', '聯邦', '賴點']
+            },
+
+            // --- 遠東商銀 ---
+            {
+                id: 'feib-happy',
+                bank: '遠東商銀',
+                card: '遠東快樂卡 (JY・指定通路)',
+                getRate: () => 5,
+                cap: 6000,
+                capNote: '指定通路＆LINE Pay 5%（每戶月上限 $300，刷 $6,000）',
+                reqType: 'register',
+                reqLabel: '⚠️ 需每月搶登錄（限 1 萬名）',
+                reqDetail: '必須每月當月登錄（限量 10,000 名）才享 5%！各通路合併上限 $300/月（不含生活繳費，至 2026/12/31）。',
+                account: 'Richart（28號扣）',
+                description: 'LINE Pay、蝦皮、momo、酷澎、NET、UNIQLO、星巴克、路易莎、SOGO、遠百、巨城、愛買、city\'super 享 5% 刷卡金。',
+                keywords: ['line pay', 'linepay', '行動支付', '蝦皮', 'momo', '酷澎', 'coupang', '網購', 'net', 'uniqlo', '服飾', '星巴克', '路易莎', '咖啡', '百貨', 'sogo', '遠百', '遠東', 'happy', '快樂卡']
+            },
+            {
+                id: 'feib-happy-easycard',
+                bank: '遠東商銀',
+                card: '遠東快樂卡 (JY・悠遊卡加值)',
+                getRate: () => 5,
+                cap: 1000,
+                capNote: '悠遊卡自動加值 5%（月上限 $50，加值 $1,000 封頂）',
+                reqType: 'register',
+                reqLabel: '⚠️ 需每月另行登錄',
+                reqDetail: '悠遊卡自動加值 5% 須每月於活動頁另行登錄，每戶每月上限 $50（自動加值 2 次 $500 即封頂）。',
+                account: 'Richart（28號扣）',
+                description: '悠遊卡自動加值 5% 刷卡金回饋（每月上限 $50）。',
+                keywords: ['悠遊卡加值', '悠遊卡', '自動加值', '交通', '遠東', 'happy', '快樂卡']
+            },
+
+            // --- JCB 10% 悠遊卡自動加值專區 ---
+            {
+                id: 'jcb-10-easycard',
+                bank: 'JCB 悠遊聯名卡群 (共10張+)',
+                card: '玉山熊本熊/YOYO、富邦J/Ju、聯邦吉鶴、遠東Happy、上海Teresa、一銀YoYo、華南3卡、新光YOYO、中信LaLaport',
+                getRate: () => 10,
+                cap: 500,
+                capNote: '每卡每月自動加值 $500 享 10%（上限 $50，每卡每年限 3 次）',
+                reqType: 'register',
+                reqLabel: '⚠️ 需每月 1 號 09:00 搶登錄',
+                reqDetail: 'JCB 官網每月 1 號早上 09:00 開放搶登錄（名額有限秒殺），成功登錄當月悠遊卡自動加值 $500 享 10%（$50）；每卡每年最多中 3 次，你手上有 10 張以上 JCB 悠遊卡可輪流登錄。',
+                account: '各發卡行原扣款帳戶',
+                description: '全台悠遊卡自動加值最高 10% 回饋（未搶到可改用遠東快樂卡 5% 或永豐大戶卡 3% 免登錄）。',
+                keywords: ['悠遊卡加值', '悠遊卡', '自動加值', 'jcb', '交通']
+            },
+
+            // --- 國泰世華 (受 cubeLevel2 影響) ---
+            {
+                id: 'cathay-cube-pxpayplus',
+                bank: '國泰世華',
+                card: 'CUBE icash (V・全支付)',
+                getRate: () => 2,
+                cap: null,
+                capNote: '「全支付」專屬權益固定 2% 無上限（至 2026/12/31）',
+                reqType: 'switch',
+                reqLabel: '🔄 需當日切換「全支付」',
+                reqDetail: '刷卡當日須至 CUBE App 切換「全支付」權益（固定 2%，不受 Level 影響，不含繳費/繳稅/儲值）。2027/1/3 前指定場域另有限量 5% 全點。',
+                account: 'Richart（11號扣）',
+                description: '「全支付」2% 小樹點無上限：全聯實體與線上（全電商/小時達/分批取）、大全聯實體門市、全支付/TWQR 合作商店，支援小樹點馬上折。',
+                keywords: ['全支付', '全聯', '大全聯', '小時達', 'twqr', '行動支付', 'cube', '國泰']
+            },
+            {
+                id: 'cathay-cube-select',
+                bank: '國泰世華',
+                card: 'CUBE icash (V・集精選)',
+                getRate: () => 2,
+                cap: null,
+                capNote: '「集精選」固定 2% 無上限（不看 Level）',
+                reqType: 'switch',
+                reqLabel: '🔄 需當日切換「集精選」',
+                reqDetail: '當日切換至「集精選」即享 2% 小樹點無上限（不看 Level，限全聯實體門市，不含大全聯）。',
+                account: 'Richart（11號扣）',
+                description: '「集精選」2% 無上限：全聯實體、7-11/全家實體、中油直營、IKEA、LOPIA、車麻吉/uTagGo 停車、U-POWER 充電站。',
+                keywords: ['全聯', '超商', '7-11', '全家', '中油', '加油', '停車', 'ikea', 'lopia', 'cube', '國泰']
+            },
+            {
+                id: 'cathay-cube-main',
+                bank: '國泰世華',
+                card: 'CUBE icash (V・四大權益)',
+                getRate: (s) => s.cubeLevel2 ? 3 : 2,
+                cap: null,
+                capNote: '玩數位/樂饗購/趣旅行（Level 1 為 2% / Level 2 為 3% 無上限）',
+                reqType: 'switch',
+                reqLabel: '🔄 需當日切換對應權益',
+                reqDetail: '依消費切換「玩數位」(網購/AI/影音)、「樂饗購」(餐飲/百貨/外送/手搖) 或「趣旅行」(海外實體/高鐵/Uber/訂房)；目前無國泰自扣為 Level 1 (2%)。',
+                account: 'Richart（11號扣）',
+                description: '四大權益無上限：玩數位（蝦皮/momo/PChome/酷澎/淘寶/AI/影音）、樂饗購（餐飲/50嵐/麻古/百貨/外送）、趣旅行（海外實體/高鐵/Uber/機票訂房）。',
+                keywords: ['蝦皮', 'momo', 'pchome', '酷澎', '淘寶', '網購', 'ai', '影音', 'netflix', 'disney+', '餐飲', '餐廳', '外送', '百貨', '海外實體', '日本', '高鐵', 'uber', '機票', 'cube', '國泰']
+            },
+
+            // --- 台北富邦 ---
+            {
+                id: 'fubon-j-suica',
+                bank: '台北富邦',
+                card: 'J 卡 / Ju 卡 (JY・日本交通卡)',
+                getRate: () => 10,
+                cap: null,
+                capNote: '日本三大交通卡儲值最高 10%（每季限量 3 萬名）',
+                reqType: 'register',
+                reqLabel: '⚠️ 需每季搶登錄',
+                reqDetail: '須每季登錄（限量 30,000 名），Apple Pay 儲值日本 Suica / PASMO / ICOCA 享最高 10% 回饋。',
+                account: 'Richart（20號扣）',
+                description: 'Apple Pay 儲值日本 Suica、PASMO、ICOCA 交通卡最高 10%。',
+                keywords: ['suica', 'icoca', 'pasmo', '日本', '日本旅遊', '富邦', 'j卡', 'ju']
+            },
+            {
+                id: 'fubon-j-travel',
+                bank: '台北富邦',
+                card: 'J 卡 / Ju 卡 (JY・日韓泰實體)',
+                getRate: () => 6,
+                cap: 33333,
+                capNote: '日韓泰實體季登錄 6%（加碼上限 $1,000/季；免登錄基本 3% 無上限）',
+                reqType: 'register',
+                reqLabel: '⚠️ 需每季搶登錄（每月20日16:00）',
+                reqDetail: '須電子帳單或富邦自扣享日/韓/泰一般 3% 無上限；單筆滿 $1,000 加碼 +3%（共 6%，季上限 $1,000）須每季搶登錄（限 2 萬名）。',
+                account: 'Richart（20號扣）',
+                description: '日本、韓國、泰國實體商店消費最高 6%（免登錄保底 3% 無上限）。',
+                keywords: ['日本', '日本旅遊', '日本實體', '韓國', '泰國', '富邦', 'j卡', 'ju']
+            },
+            {
+                id: 'fubon-costco-travel',
+                bank: '台北富邦',
+                card: 'Costco 聯名卡 (M・精選海外實體)',
+                getRate: () => 5,
+                cap: 15000,
+                capNote: '精選海外實體 5%（加碼上限 $600/月，刷 $15,000）',
+                reqType: 'register',
+                reqLabel: '⚠️ 需每月登錄（至 2026/12/31）',
+                reqDetail: '須每月登錄！精選海外實體商店最高 5% 好多金（加碼 4% 上限 $600/月）。Costco 賣場內消費不適用 5%（賣場為 2%、線上/自助加油為 3%）。',
+                account: 'Richart（20號扣）',
+                description: '海外實體商店與精選旅遊通路最高 5% 好多金回饋。',
+                keywords: ['海外實體', '日本', '日本旅遊', '韓國', '歐洲', '美國', '旅遊', '富邦']
+            },
+            {
+                id: 'fubon-costco-online-gas',
+                bank: '台北富邦',
+                card: 'Costco 聯名卡 (M・線上/自助加油)',
+                getRate: () => 3,
+                cap: null,
+                capNote: 'Costco 線上 3% 無上限 / Costco 自助加油 3%（上限 $10,000，延至 2027 底）',
+                reqType: 'direct',
+                reqLabel: '✅ 免登錄直接刷（延至 2027/12/31）',
+                reqDetail: '核心權益已延長至 2027/12/31！Costco 線上購物 3% 無上限、Costco 自助加油站 3%（加碼上限 $200/月 → 刷 $10,000；一般加油站不適用）。',
+                account: 'Richart（20號扣）',
+                description: 'Costco 好市多線上購物 3% 好多金無上限、Costco 自助加油站最高 3%。',
+                keywords: ['costco', '好市多', 'costco加油', '富邦']
+            },
+            {
+                id: 'fubon-costco-store',
+                bank: '台北富邦',
+                card: 'Costco 聯名卡 (M・賣場內)',
+                getRate: () => 2,
+                cap: null,
+                capNote: 'Costco 賣場內 / Uber Eats 好市多 2% 無上限（延至 2027 底）',
+                reqType: 'direct',
+                reqLabel: '✅ 免登錄直接刷（延至 2027/12/31）',
+                reqDetail: '核心權益已延長至 2027/12/31！全台 Costco 賣場內（含 Costco Pay）與 Uber Eats 好市多專區享 2% 無上限（分期不回饋）。',
+                account: 'Richart（20號扣）',
+                description: '全台 Costco 賣場內與 Uber Eats 好市多專區 2% 好多金無上限（店外一般消費 1%）。',
+                keywords: ['costco', '好市多', 'costco pay', '外送', 'ubereats', 'uber eats', '富邦']
+            },
+            {
+                id: 'fubon-digital',
+                bank: '台北富邦',
+                card: '數位生活卡 (M)',
+                getRate: () => 2,
+                cap: 15000,
+                capNote: '網購/數位/海外 2%（每期上限 $300，刷 $15,000）',
+                reqType: 'direct',
+                reqLabel: '✅ 免登錄直接刷（至 2027/1/31）',
+                reqDetail: '適用至 2027/01/31 結帳帳單，免登錄免切換，網購、電信、有線電視與海外消費享 2% 現金回饋。',
+                account: 'Richart（20號扣）',
+                description: 'momo / PChome / 蝦皮等數位網購與海外消費免登錄 2%（上限 $15,000）。',
+                keywords: ['momo', 'pchome', '蝦皮', '網購', '海外', '國外網購', '富邦', '數位生活']
+            },
+
+            // --- 第一銀行 ---
+            {
+                id: 'first-ileo-pay',
+                bank: '第一銀行',
+                card: 'iLEO 信用卡（行動支付/海外實體）',
+                getRate: () => 3,
+                cap: 20000,
+                capNote: 'LINE Pay / 街口 / 台灣 Pay 滿千最高 3%（加碼上限 $200/期）',
+                reqType: 'qualify',
+                reqLabel: '🎯 需單筆滿 $1,000（已符一銀自扣）',
+                reqDetail: '已符一銀自扣＋電子帳單！LINE Pay / 街口 / 台灣 Pay 單筆滿 NT$1,000 最高享 3%（單筆滿千加碼 1% 上限 $200/期；台灣 Pay 掃碼上限 $100/月）；海外實體最高 3%。',
+                account: '第一自扣（27號扣）',
+                description: '單筆滿 $1,000 綁定 LINE Pay、街口支付、台灣 Pay 享最高 3%；海外實體商店最高 3%。',
+                keywords: ['line pay', 'linepay', '街口', '台灣pay', '台灣 pay', '行動支付', '海外實體', '第一', 'ileo']
+            },
+            {
+                id: 'first-ileo-online',
+                bank: '第一銀行',
+                card: 'iLEO 信用卡（指定網購）',
+                getRate: () => 2,
+                cap: 33333,
+                capNote: '指定網購 2%（加碼上限 $500/期，刷 $33,333）',
+                reqType: 'direct',
+                reqLabel: '✅ 免登錄直接刷',
+                reqDetail: '免登錄直接享指定網購與海外外幣消費 2% 現金回饋（加碼 1.5% 上限 $500/期）。',
+                account: '第一自扣（27號扣）',
+                description: '指定網購（蝦皮/momo/PChome 等）與海外消費免登錄 2%。',
+                keywords: ['網購', '蝦皮', 'momo', 'pchome', '海外', '國外網購', '第一', 'ileo']
+            },
+
+            // --- 華南銀行 ---
+            {
+                id: 'huanan-pxpayplus',
+                bank: '華南銀行',
+                card: '華南全卡（全支付活動）',
+                getRate: () => 3,
+                cap: 1000,
+                capNote: '全支付最高 3% 全點（每週上限 30 點，排除全聯）',
+                reqType: 'qualify',
+                reqLabel: '🎯 排除全聯/大全聯（至 2026/12/31）',
+                reqDetail: '綁定全支付於非全聯合作通路享最高 3% 全點（每週上限 30 點，至 2026/12/31）。',
+                account: 'Richart（23號扣）',
+                description: '全支付一般合作商店（排除全聯/大全聯/繳費）最高 3% 全點。',
+                keywords: ['全支付', '行動支付', '華南']
+            },
+            {
+                id: 'huanan-ionline',
+                bank: '華南銀行',
+                card: 'i 網購生活卡 (V)',
+                getRate: () => 2,
+                cap: 10000,
+                capNote: '網購/支付單筆滿 $300 享 2%（上限 $200，刷 $10,000）',
+                reqType: 'qualify',
+                reqLabel: '🎯 需單筆滿 $300',
+                reqDetail: '免登錄，網購與指定行動支付（LINE Pay / 街口 / 悠遊付）單筆滿 $300 享 2% 現金回饋（每期上限 $200，分期無回饋）。',
+                account: 'Richart（23號扣）',
+                description: '網購與 LINE Pay / 街口 / 悠遊付單筆滿 $300 享 2%（另單筆滿 $3,000 可 3 期 0 利率）。',
+                keywords: ['line pay', 'linepay', '街口', '悠遊付', '行動支付', 'pchome', 'momo', '蝦皮', '網購', '華南', 'i網購']
+            },
+
+            // --- 中國信託 ---
+            {
+                id: 'ctbc-lalaport',
+                bank: '中國信託',
+                card: 'LaLaport 聯名卡 (JY・館內餐飲)',
+                getRate: () => 4,
+                cap: 12500,
+                capNote: 'LaLaport 館內餐飲 4%（超市 2% / 生日月 6%，月上限 500 點）',
+                reqType: 'direct',
+                reqLabel: '✅ 免登錄（限 LaLaport 館內）',
+                reqDetail: '僅限 LaLaport 館內以實體卡或 Apple/Google Pay 消費（不含 Mitsui Shopping Park Pay）。館外一般僅 0.5%。',
+                account: 'Richart（2號繳）',
+                description: 'LaLaport 館內餐飲 4%、館內超市 2%、生日當月 6%。',
+                keywords: ['lalaport', '中信', '中國信託']
+            },
+            {
+                id: 'ctbc-linepay',
+                bank: '中國信託',
+                card: 'LINE Pay 信用卡 (V・黑熊大)',
+                getRate: () => 2.8,
+                cap: null,
+                capNote: '國外實體 2.8% LINE POINTS 無上限（國內 1%）',
+                reqType: 'direct',
+                reqLabel: '✅ 免登錄直接刷',
+                reqDetail: '國外實體商店 2.8% LINE POINTS 無上限（國內一般消費 1%）；百大指定合作通路最高 16%。',
+                account: 'Richart（2號繳）',
+                description: '國外實體商店 2.8% LINE POINTS 無上限，百大指定合作通路最高 16%。',
+                keywords: ['海外實體', '日本', '韓國', '歐洲', '美國', '旅遊', '中信', '中國信託']
+            },
+
+            // --- 元大銀行 ---
+            {
+                id: 'yuanta-diamond-overseas',
+                bank: '元大銀行',
+                card: '鑽金一卡通聯名卡 (JCB・海外)',
+                getRate: () => 2.2,
+                cap: null,
+                capNote: '海外消費 2.2% 現金回饋無上限',
+                reqType: 'direct',
+                reqLabel: '✅ 免登錄免切換無上限',
+                reqDetail: '完全免登錄、免切換、無上限，海外消費 2.2%（適合大額海外備用）。',
+                account: 'Richart（26號繳）',
+                description: '海外實體與海外網購 2.2% 現金回饋無上限。',
+                keywords: ['海外', '國外網購', '海外實體', '元大', '鑽金']
+            },
+            {
+                id: 'yuanta-diamond-domestic',
+                bank: '元大銀行',
+                card: '鑽金一卡通聯名卡 (JCB・國內)',
+                getRate: () => 1.2,
+                cap: null,
+                capNote: '國內一般消費 1.2% 現金回饋無上限',
+                reqType: 'direct',
+                reqLabel: '✅ 免登錄免切換無上限',
+                reqDetail: '完全免登錄、免切換、無上限，國內一般消費 1.2%（大額超過永豐大戶 $16,000 後的備用卡）。',
+                account: 'Richart（26號繳）',
+                description: '國內一般消費 1.2% 現金回饋無上限。',
+                keywords: ['一般消費', '無腦刷', '元大', '鑽金']
+            }
+        ];
+
+        // =========================================================================
+        // 4. 16 家銀行總覽資料
+        // =========================================================================
+        const BANKS_OVERVIEW = [
+            {
+                id: 'sinopac',
+                bank: '1. 永豐銀行 ⭐大改版主力',
+                cards: [
+                    { name: '大戶卡 (V・國內3.5%/國外4.5%/悠遊3%)' },
+                    { name: 'SPORT (M・行動支付 5%/4%)' },
+                    { name: 'DAWAY (V・LINE Pay 2%/海外4%)' }
+                ],
+                billing: '16 號截止 / 3 號扣款',
+                account: '永豐大戶自扣（內放 30 萬）',
+                isRichart: false,
+                hasJcb10: false,
+                needsAttention: false,
+                notes: '【至 2027/1/31】大戶等級免切換國內 3.5%、國外 4.5%（加碼上限 $400 刷 $16,000），悠遊卡自動加值 3%。SPORT 改用「大咖 DACARD App」同步運動，前 $5,000 享 5%、$5,001~$10,000 享 4%。'
+            },
+            {
+                id: 'taishin',
+                bank: '2. 台新銀行 ⭐適用至 2027 底',
+                cards: [
+                    { name: 'Richart 卡（原太陽 / @GoGo 整併）' },
+                    { name: '2027/1/1 起併入新光寰宇/YOYO' }
+                ],
+                billing: '18 號扣款',
+                account: 'Richart 自扣（已符合升級資格）',
+                isRichart: true,
+                hasJcb10: true,
+                needsAttention: false,
+                notes: '【2026/7/1～2027/12/31】7+1 權益每日 23:59 前切換無上限：Chill 刷(餐飲手搖10%至年底)、Pay 著刷(台新Pay 3.8%/LINE Pay 2.3%)、數趣刷/玩旅刷/好饗刷/天天刷/大筆刷(皆 3.3%)、假日刷 2%。'
+            },
+            {
+                id: 'dbs',
+                bank: '3. 星展銀行 (DBS)',
+                cards: [
+                    { name: '傳說對決 (V・精選 10% 須星展自扣)' },
+                    { name: 'eco 極簡卡 (M・日韓泰新美 5%)' }
+                ],
+                billing: '3 號結帳 / 21 號繳款',
+                account: '請確認是否已設星展帳戶自扣',
+                isRichart: false,
+                hasJcb10: false,
+                needsAttention: true,
+                notes: '【至 2026/12/31】傳說對決 10%（上限 $5,555）須綁星展自扣！含蝦皮/淘寶/外送/雙商店/Steam/影音/速食。eco 日韓泰新美實體 5%，國內/保費/超商街口 1%。'
+            },
+            {
+                id: 'esun',
+                bank: '4. 玉山銀行',
+                cards: [
+                    { name: 'Unicard (M・任意選 2.8%/自扣3.5%)' },
+                    { name: 'U Bear (M・網購 2.5%/訂閱 10%)' },
+                    { name: '熊本熊 (JY・日本最高 8.5%)', jcb10: true },
+                    { name: 'Pi 拍錢包 (M・一般1%/App 5%須自扣)' },
+                    { name: 'YOYO (JCB)', jcb10: true },
+                    { name: 'icash Pay 家樂福（2026/1/1 已停用）', dead: true }
+                ],
+                billing: '13 號結帳 / 28 號扣款',
+                account: 'Richart 扣款（⚠️未設玉山自扣）',
+                isRichart: true,
+                hasJcb10: true,
+                needsAttention: true,
+                notes: '目前 Richart 扣款使 Unicard 少 0.7%、U Bear 少 0.5%、Pi 5% 拿不到。2026/10/1~12/31 新申辦玉山自扣＋登錄可拿 5%（上限 $250）。U Bear/Pi 規則適用至 2027/2/28。'
+            },
+            {
+                id: 'cathay',
+                bank: '5. 國泰世華',
+                cards: [
+                    { name: 'CUBE icash (V・全支付2%/四大權益)' },
+                    { name: 'Costco（已終止聯名）', dead: true }
+                ],
+                billing: '11 號扣款',
+                account: 'Richart 扣款（Level 1）',
+                isRichart: true,
+                hasJcb10: false,
+                needsAttention: false,
+                notes: '【至 2026/12/31】新增「全支付」權益固定 2% 無上限（含全聯/大全聯/TWQR，至 2027/1/3 指定場域另有限量 5%）；集精選固定 2%（全聯實體/超商/中油）；玩數位/樂饗購/趣旅行 Level 1 為 2%、Level 2 為 3%。'
+            },
+            {
+                id: 'fubon',
+                bank: '6. 台北富邦',
+                cards: [
+                    { name: 'Costco 聯名卡 (M・賣場2%/線上加油3%)' },
+                    { name: 'J / Ju (JY・日韓泰 3%~6%)', jcb10: true },
+                    { name: '數位生活 (M・網購/海外 2%)' }
+                ],
+                billing: '4 號結帳 / 20 號扣款',
+                account: 'Richart 扣款',
+                isRichart: true,
+                hasJcb10: true,
+                needsAttention: true,
+                notes: 'Costco 卡核心權益延至 2027/12/31（海外實體 5% 須每月登錄）；J/Ju 卡日韓泰 3% 無上限，滿千 6% 與日本交通卡 10% 須每季搶登錄；數位生活 2%（上限 $15,000）適用至 2027/1/31。'
+            },
+            {
+                id: 'ubot',
+                bank: '7. 聯邦銀行',
+                cards: [
+                    { name: '賴點卡 (V・偶數日LINE Pay 6%/海外3%)' },
+                    { name: '吉鶴卡 (JY・日本最高 5%)', jcb10: true },
+                    { name: '原註「投資回饋卡」（請核對是否為理財型）' }
+                ],
+                billing: '7 號結帳 (?) / 23 號繳款 (?)',
+                account: 'New New Bank 自扣（內放 15 萬 2%）',
+                isRichart: false,
+                hasJcb10: true,
+                needsAttention: true,
+                notes: '【至 2026/12/31】賴點卡 2026H2 改「偶數日」綁 LINE Pay 滿 $100 指定餐飲/手搖/生活 6%（月上限 150 點），海外 3% 無上限。吉鶴卡日幣 2.5% 無上限、日本 QUICPay 5%。'
+            },
+            {
+                id: 'feib',
+                bank: '8. 遠東商銀',
+                cards: [
+                    { name: '遠東快樂卡 (JY・登錄 5%)', jcb10: true }
+                ],
+                billing: '10 號結帳 / 28 號扣款',
+                account: 'Richart 扣款',
+                isRichart: true,
+                hasJcb10: true,
+                needsAttention: true,
+                notes: '【至 2026/12/31】⚠️ 每月須搶登錄（限 10,000 名）才享 LINE Pay / 蝦皮 / momo / 酷澎 / NET / 星巴克 / 路易莎 5%（上限 $300，刷 $6,000）。悠遊卡自動加值 5% 須另登錄。'
+            },
+            {
+                id: 'scsb',
+                bank: '9. 上海商銀',
+                cards: [
+                    { name: '小小兵回饋 (M・影城12%/全支付5%)' },
+                    { name: 'Teresa (JY・網購泰式 3.8%)', jcb10: true }
+                ],
+                billing: '26 號結帳 / 14 號繳款',
+                account: '上海自扣（內放 30 萬）',
+                isRichart: false,
+                hasJcb10: true,
+                needsAttention: true,
+                notes: '全支付 5% 已續期至 2027/01/03！台灣 Pay 登錄 5% 至 2027/01/31。小小兵享六大影城 12%（已符自扣）、超商行動支付登錄 5%。Teresa 網購/泰式 3.8%，JCB 10% 延至 2027 底。'
+            },
+            {
+                id: 'first',
+                bank: '10. 第一銀行',
+                cards: [
+                    { name: 'iLEO (行動支付滿千 3%/網購 2%)' },
+                    { name: 'YoYo (JY・電費自扣)', jcb10: true }
+                ],
+                billing: '27 號扣款',
+                account: '第一銀行自扣（內放 12 萬）',
+                isRichart: false,
+                hasJcb10: true,
+                needsAttention: false,
+                notes: '【至 2026/12/31】已符一銀自扣！iLEO 綁 LINE Pay/街口/台灣 Pay 單筆滿 $1,000 享最高 3%、海外實體 3%、指定網購 2%（上限 $500）；iLEO 數位帳戶 2027 年續享 15 萬 2%。YoYo 負責電費自扣。'
+            },
+            {
+                id: 'huanan',
+                bank: '11. 華南銀行（共 4 張）',
+                cards: [
+                    { name: 'i 網購生活 (V・滿300享2%)' },
+                    { name: 'SnY (V・一般消費/分期)' },
+                    { name: '寵愛紅 / 媽祖 / 哆啦A夢 (JY×3)', jcb10: true }
+                ],
+                billing: '7 號結帳 / 23 號扣款',
+                account: 'Richart 扣款',
+                isRichart: true,
+                hasJcb10: true,
+                needsAttention: false,
+                notes: 'i 網購單筆滿 $300 享網購/支付 2%（上限 $200）；全卡綁全支付非全聯通路最高 3% 全點。手上 3 張 JCB 悠遊卡是每月 1 號搶 JCB 10% 自動加值的主力卡池。原註：房租。'
+            },
+            {
+                id: 'skbank',
+                bank: '12. 新光銀行 ⚠️2027/1/1 併入台新',
+                cards: [
+                    { name: '寰宇 (V → 2027 轉台新 Richart 卡)' },
+                    { name: 'YOYO (JY → 2027 轉台新 Richart 卡)', jcb10: true },
+                    { name: '美麗華 (→ 2027 轉台新美麗華卡)' }
+                ],
+                billing: '2 號結帳 / 18 號扣款',
+                account: 'OU 自扣（現放 8 萬 → 2027 轉台新帳號）',
+                isRichart: false,
+                hasJcb10: true,
+                needsAttention: true,
+                notes: '2026/12/31 18:00 新光 App 停用；2027/01/01 正式併入台新，寰宇與 YOYO 直接適用台新 Richart 卡切換刷權益（3~6 月換發新卡），OU 帳戶轉台新 14 碼帳號（代碼 812）。'
+            },
+            {
+                id: 'ctbc',
+                bank: '13. 中國信託',
+                cards: [
+                    { name: 'LaLaport (JY・館內餐飲4%/免1.5%)', jcb10: true },
+                    { name: '黑熊大 LINE Pay (V・海外實體 2.8%)' }
+                ],
+                billing: '15 號結帳 / 2 號繳款',
+                account: 'Richart 扣款',
+                isRichart: true,
+                hasJcb10: true,
+                needsAttention: false,
+                notes: 'LaLaport 館內餐飲 4%、超市 2%、生日月 6%，JCB 享國外免 1.5% 手續費。LINE Pay 卡享海外實體 2.8% 無上限、百大合作商最高 16%。'
+            },
+            {
+                id: 'yuanta',
+                bank: '14. 元大銀行',
+                cards: [
+                    { name: '鑽金地鼠 JCB 一卡通 (國內1.2%/海外2.2%)' },
+                    { name: '一番卡（無優惠・建議剪卡）', dead: true }
+                ],
+                billing: '10 號結帳 / 26 號繳款',
+                account: 'Richart 扣款',
+                isRichart: true,
+                hasJcb10: false,
+                needsAttention: true,
+                notes: '鑽金卡海外 2.2% / 國內 1.2% 無上限可當備用無腦刷（一卡通版無 JCB 10% 悠遊加值）。一番卡已無優惠建議剪卡。'
+            },
+            {
+                id: 'kgi',
+                bank: '15. 凱基銀行 (KGI)',
+                cards: [
+                    { name: '待確認卡面：魔 FUN 卡 (V・影城/影音 50%)' }
+                ],
+                billing: '5 號扣款',
+                account: 'Richart 扣款',
+                isRichart: true,
+                hasJcb10: false,
+                needsAttention: true,
+                notes: '凱基無「饗樂卡」，請核對實體卡面：若為「魔 FUN 悠遊御璽卡」，當期消費滿 $3,000 享影城＆線上影音 50%；若為「魔 BUY 卡」則為行動支付登錄 4%。'
+            },
+            {
+                id: 'landbank',
+                bank: '16. 土地銀行',
+                cards: [
+                    { name: '待確認卡面：JCB 一卡通 / 非哆啦A夢' }
+                ],
+                billing: '結帳/扣款日未填',
+                account: 'Richart 扣款',
+                isRichart: true,
+                hasJcb10: false,
+                needsAttention: true,
+                notes: '土地銀行未發行過哆啦A夢聯名卡（哆啦A夢為華南/合庫發行），請確認實體卡發卡行與票證別；若無使用建議剪卡減少管理負擔。'
+            }
+        ];
+
+        // =========================================================================
+        // 5. 每月扣款日曆資料
+        // =========================================================================
+        const CALENDAR_DATA = [
+            { day: '2 號', items: [{ bank: '中國信託', account: 'Richart', isRichart: true, detail: '15 號結帳（LaLaport、LINE Pay）' }] },
+            { day: '3 號', items: [{ bank: '永豐銀行', account: '永豐大戶自扣', isRichart: false, detail: '16 號截止（大戶帳戶內放 30 萬）' }] },
+            { day: '5 號', items: [{ bank: '凱基 KGI', account: 'Richart', isRichart: true, detail: '待確認卡面（魔 FUN / 魔 BUY）' }] },
+            { day: '11 號', items: [{ bank: '國泰世華', account: 'Richart', isRichart: true, detail: 'CUBE icash 卡' }] },
+            { day: '14 號', items: [{ bank: '上海商銀', account: '上海自扣', isRichart: false, detail: '26 號結帳（內放 30 萬）' }] },
+            {
+                day: '18 號',
+                items: [
+                    { bank: '新光銀行', account: 'OU 自扣（2027/1/1 併入台新）', isRichart: false, highlight: true, detail: '2 號結帳（12/18 仍須確認 OU 餘額；2027 起轉台新體系）' },
+                    { bank: '台新銀行', account: 'Richart', isRichart: true, detail: '台新 Richart 卡（太陽 / @GoGo 整併）' }
+                ]
+            },
+            { day: '20 號', items: [{ bank: '台北富邦', account: 'Richart', isRichart: true, detail: '4 號結帳（Costco、J/Ju、數位生活）' }] },
+            { day: '21 號', items: [{ bank: '星展 DBS', account: '請確認是否為星展自扣', isRichart: false, highlight: true, detail: '3 號結帳（傳說 10% 須綁定星展帳戶自扣）' }] },
+            {
+                day: '23 號',
+                items: [
+                    { bank: '華南銀行', account: 'Richart', isRichart: true, detail: '7 號結帳（共 4 張卡 / 房租）' },
+                    { bank: '聯邦銀行', account: 'New New Bank 自扣', isRichart: false, detail: '7 結 23 繳待確認（內放 15 萬 2%）' }
+                ]
+            },
+            { day: '26 號', items: [{ bank: '元大銀行', account: 'Richart', isRichart: true, detail: '10 號結帳（鑽金地鼠卡）' }] },
+            { day: '27 號', items: [{ bank: '第一銀行', account: '第一銀行自扣', isRichart: false, detail: '內放 12 萬（iLEO、YoYo 電費自扣）' }] },
+            {
+                day: '28 號',
+                items: [
+                    { bank: '遠東商銀', account: 'Richart', isRichart: true, detail: '10 號結帳（遠東快樂卡）' },
+                    { bank: '玉山銀行', account: 'Richart', isRichart: true, detail: '13 號結帳（Unicard、U Bear、Pi、熊本熊）' }
+                ]
+            },
+            { day: '未填', items: [{ bank: '土地銀行', account: 'Richart', isRichart: true, detail: '缺少結帳與扣款日期，建議確認實體卡面' }] }
+        ];
+
+        // =========================================================================
+        // 6. 輔助與試算函式
+        // =========================================================================
+        function getEffectiveRate(offer) {
+            return offer.getRate(state);
+        }
+
+        function calculateCashback(offer, rawAmount) {
+            const num = parseFloat(rawAmount);
+            if (!num || num <= 0) return null;
+
+            const isUsd = state.currency === 'USD';
+            const twdAmount = isUsd ? num * USD_TO_TWD : num;
+            const rate = getEffectiveRate(offer);
+            const fee = isUsd ? Math.round(twdAmount * FOREIGN_FEE_RATE) : 0;
+
+            let grossReward = 0;
+            let overCap = false;
+
+            if (offer.cap && twdAmount > offer.cap) {
+                overCap = true;
+                grossReward = Math.round(offer.cap * (rate / 100));
+            } else {
+                grossReward = Math.round(twdAmount * (rate / 100));
+            }
+
+            const netReward = grossReward - fee;
+            return { twdAmount: Math.round(twdAmount), grossReward, fee, netReward, overCap, isUsd };
+        }
+
+        function getReqStyles(reqType) {
+            switch (reqType) {
+                case 'register':
+                    return {
+                        badge: 'bg-rose-600 text-white shadow-sm',
+                        box: 'bg-rose-50 border-rose-200 text-rose-900',
+                        cardBorder: 'border-rose-200/80 hover:border-rose-300'
+                    };
+                case 'switch':
+                    return {
+                        badge: 'bg-amber-500 text-white shadow-sm',
+                        box: 'bg-amber-50 border-amber-200 text-amber-950',
+                        cardBorder: 'border-slate-200 hover:border-amber-300'
+                    };
+                case 'qualify':
+                    return {
+                        badge: 'bg-violet-600 text-white shadow-sm',
+                        box: 'bg-violet-50 border-violet-200 text-violet-950',
+                        cardBorder: 'border-slate-200 hover:border-violet-300'
+                    };
+                default:
+                    return {
+                        badge: 'bg-emerald-600 text-white shadow-sm',
+                        box: 'bg-emerald-50/70 border-emerald-200 text-emerald-950',
+                        cardBorder: 'border-slate-200 hover:border-emerald-300'
+                    };
+            }
+        }
+
+        function updateTogglesUI() {
+            // 星展
+            const dbsBtn = document.getElementById('toggle-dbs');
+            const dbsKnob = document.getElementById('knob-dbs');
+            const dbsBadge = document.getElementById('dbs-badge');
+            const dbsSub = document.getElementById('dbs-sub');
+            dbsBtn.setAttribute('aria-checked', String(state.dbsAuto));
+            if (state.dbsAuto) {
+                dbsBtn.classList.replace('bg-slate-300', 'bg-emerald-500');
+                dbsKnob.classList.replace('translate-x-0', 'translate-x-5');
+                dbsBadge.textContent = '已設自扣';
+                dbsBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800';
+                dbsSub.textContent = '傳說精選享 10%';
+            } else {
+                dbsBtn.classList.replace('bg-emerald-500', 'bg-slate-300');
+                dbsKnob.classList.replace('translate-x-5', 'translate-x-0');
+                dbsBadge.textContent = '未設自扣';
+                dbsBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800';
+                dbsSub.textContent = '傳說對決僅 1%（無加碼）';
+            }
+
+            // 玉山
+            const esunBtn = document.getElementById('toggle-esun');
+            const esunKnob = document.getElementById('knob-esun');
+            const esunBadge = document.getElementById('esun-badge');
+            const esunSub = document.getElementById('esun-sub');
+            esunBtn.setAttribute('aria-checked', String(state.esunAuto));
+            if (state.esunAuto) {
+                esunBtn.classList.replace('bg-slate-300', 'bg-emerald-500');
+                esunKnob.classList.replace('translate-x-0', 'translate-x-5');
+                esunBadge.textContent = '玉山自扣';
+                esunBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800';
+                esunSub.textContent = 'Unicard 3.5% / U Bear 3.0% / Pi 5%';
+            } else {
+                esunBtn.classList.replace('bg-emerald-500', 'bg-slate-300');
+                esunKnob.classList.replace('translate-x-5', 'translate-x-0');
+                esunBadge.textContent = 'Richart 扣';
+                esunBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800';
+                esunSub.textContent = 'Unicard 2.8% / U Bear 2.5%';
+            }
+
+            // 國泰 CUBE
+            const cubeBtn = document.getElementById('toggle-cube');
+            const cubeKnob = document.getElementById('knob-cube');
+            const cubeBadge = document.getElementById('cube-badge');
+            const cubeSub = document.getElementById('cube-sub');
+            cubeBtn.setAttribute('aria-checked', String(state.cubeLevel2));
+            if (state.cubeLevel2) {
+                cubeBtn.classList.replace('bg-slate-300', 'bg-emerald-500');
+                cubeKnob.classList.replace('translate-x-0', 'translate-x-5');
+                cubeBadge.textContent = 'Level 2';
+                cubeBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800';
+                cubeSub.textContent = '四大權益 3%（全支付固定2%）';
+            } else {
+                cubeBtn.classList.replace('bg-emerald-500', 'bg-slate-300');
+                cubeKnob.classList.replace('translate-x-5', 'translate-x-0');
+                cubeBadge.textContent = 'Level 1';
+                cubeBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-700';
+                cubeSub.textContent = '四大權益 2%（全支付固定2%）';
+            }
+
+            // 永豐 SPORT
+            const sportBtn = document.getElementById('toggle-sport');
+            const sportKnob = document.getElementById('knob-sport');
+            const sportBadge = document.getElementById('sport-badge');
+            const sportSub = document.getElementById('sport-sub');
+            sportBtn.setAttribute('aria-checked', String(state.sportMet));
+            if (state.sportMet) {
+                sportBtn.classList.replace('bg-slate-300', 'bg-emerald-500');
+                sportKnob.classList.replace('translate-x-0', 'translate-x-5');
+                sportBadge.textContent = '已達標';
+                sportBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800';
+                sportSub.textContent = '行動支付 5% / 4%（大咖App）';
+            } else {
+                sportBtn.classList.replace('bg-emerald-500', 'bg-slate-300');
+                sportKnob.classList.replace('translate-x-5', 'translate-x-0');
+                sportBadge.textContent = '未達標';
+                sportBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800';
+                sportSub.textContent = '未達標僅 1% 回饋';
+            }
+        }
+
+        function updateCurrencyUI() {
+            const btnTwd = document.getElementById('curr-twd');
+            const btnUsd = document.getElementById('curr-usd');
+            const prefix = document.getElementById('currency-prefix');
+            const usdHint = document.getElementById('usd-hint');
+            const usdTwdVal = document.getElementById('usd-twd-val');
+            const amountInput = document.getElementById('amount-input');
+
+            if (state.currency === 'USD') {
+                btnUsd.className = 'px-2 py-0.5 rounded-md bg-white text-indigo-700 shadow-sm transition-all';
+                btnTwd.className = 'px-2 py-0.5 rounded-md text-slate-500 hover:text-slate-800 transition-all';
+                prefix.textContent = 'US$';
+                amountInput.placeholder = '例如：115';
+                const num = parseFloat(state.amount);
+                if (num > 0) {
+                    usdTwdVal.textContent = Math.round(num * USD_TO_TWD).toLocaleString();
+                    usdHint.classList.remove('hidden');
+                } else {
+                    usdHint.classList.add('hidden');
+                }
+            } else {
+                btnTwd.className = 'px-2 py-0.5 rounded-md bg-white text-indigo-700 shadow-sm transition-all';
+                btnUsd.className = 'px-2 py-0.5 rounded-md text-slate-500 hover:text-slate-800 transition-all';
+                prefix.textContent = 'NT$';
+                amountInput.placeholder = '例如：3700';
+                usdHint.classList.add('hidden');
+            }
+        }
+
+        // =========================================================================
+        // 7. 渲染：常用快選按鈕
+        // =========================================================================
+        function renderQuickChips() {
+            const container = document.getElementById('quick-chips');
+            const qLower = state.query.trim().toLowerCase();
+
+            container.innerHTML = QUICK_CHIPS.map((chip) => {
+                const isActive = qLower === chip.query.toLowerCase();
+                const cls = isActive
+                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200';
+                return `
+                    <button
+                        type="button"
+                        data-chip-query="${chip.query}"
+                        class="quick-chip-btn px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${cls}"
+                    >
+                        ${chip.label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 8. 渲染：搜尋結果與依回饋率排序
+        // =========================================================================
+        function renderSearchResults() {
+            const q = state.query.trim();
+            const qLower = q.toLowerCase();
+            const resultsList = document.getElementById('results-list');
+            const resultsTitle = document.getElementById('results-title');
+            const resultsCount = document.getElementById('results-count');
+            const clearBtn = document.getElementById('clear-search-btn');
+
+            clearBtn.classList.toggle('hidden', q.length === 0);
+
+            // 1. 關鍵字比對（僅比對銀行、卡名與適用通路關鍵字，避免說明文字誤判）
+            let matched = [];
+            if (!qLower) {
+                matched = [...OFFERS_DATA];
+                resultsTitle.textContent = '🏆 全部高回饋方案總覽（依回饋率由高到低）';
+            } else {
+                const tokens = qLower.split(/\s+/).filter(Boolean);
+                matched = OFFERS_DATA.filter((offer) => {
+                    const haystack = [
+                        offer.bank,
+                        offer.card,
+                        ...offer.keywords
+                    ].join(' ').toLowerCase();
+                    return tokens.every((t) => haystack.includes(t));
+                });
+                resultsTitle.textContent = `「${q}」推薦刷卡排序`;
+            }
+
+            // 2. 前置條件快速過濾
+            if (state.onlyDirect) {
+                matched = matched.filter((o) => o.reqType === 'direct');
+            } else if (state.hideRegister) {
+                matched = matched.filter((o) => o.reqType !== 'register');
+            }
+
+            // 3. 依有效回饋率由高到低排序（同回饋率時：免登錄 > 需切換 > 需門檻 > 需登錄）
+            const reqPriority = { direct: 4, switch: 3, qualify: 2, register: 1 };
+            matched.sort((a, b) => {
+                const rateDiff = getEffectiveRate(b) - getEffectiveRate(a);
+                if (rateDiff !== 0) return rateDiff;
+                return (reqPriority[b.reqType] || 0) - (reqPriority[a.reqType] || 0);
+            });
+
+            resultsCount.textContent = `共 ${matched.length} 個方案`;
+
+            if (matched.length === 0) {
+                resultsList.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2">
+                        <div class="text-3xl">🤔</div>
+                        <div class="text-sm font-bold text-slate-800">找不到符合條件的專屬優惠</div>
+                        <p class="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+                            建議先取消勾選上方過濾條件，或直接改刷 <b>永豐大戶卡（國內 3.5% / 國外 4.5%，免切換至 2027/1/31）</b>、<b>台新 Richart 卡（假日 2%）</b> 或 <b>元大鑽金卡（1.2% / 2.2% 無上限）</b>。
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            resultsList.innerHTML = matched.map((offer, idx) => {
+                const rate = getEffectiveRate(offer);
+                const rank = idx + 1;
+                const calc = calculateCashback(offer, state.amount);
+                const reqStyle = getReqStyles(offer.reqType);
+
+                const rankBadge = rank === 1
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : rank === 2
+                    ? 'bg-slate-800 text-white'
+                    : rank === 3
+                    ? 'bg-slate-600 text-white'
+                    : 'bg-slate-200 text-slate-700';
+
+                let calcBlock = '';
+                if (calc) {
+                    if (calc.isUsd) {
+                        const netColor = calc.netReward >= 0 ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-rose-700 bg-rose-50 border-rose-200';
+                        const sign = calc.netReward >= 0 ? '+' : '';
+                        calcBlock = `
+                            <div class="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
+                                <span class="px-2.5 py-1 rounded-lg font-bold border ${netColor}">
+                                    淨賺約 ${sign}NT$ ${calc.netReward.toLocaleString()}
+                                </span>
+                                <span class="text-slate-500">
+                                    (回饋 $${calc.grossReward.toLocaleString()} − 1.5%手續費 $${calc.fee.toLocaleString()})
+                                </span>
+                                ${calc.overCap ? `<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 font-semibold">⚠️ 超過上限 NT$ ${offer.cap.toLocaleString()}</span>` : ''}
+                            </div>
+                        `;
+                    } else {
+                        calcBlock = `
+                            <div class="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold">
+                                    預估回饋約 NT$ ${calc.grossReward.toLocaleString()}
+                                </span>
+                                ${calc.overCap ? `<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 font-semibold">⚠️ 超過上限 NT$ ${offer.cap.toLocaleString()}（超出部分未計加碼）</span>` : ''}
+                            </div>
+                        `;
+                    }
+                }
+
+                return `
+                    <article class="bg-white rounded-2xl border ${reqStyle.cardBorder} p-4 sm:p-5 transition-all hover:shadow-md">
+                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div class="flex items-start gap-3 flex-1 min-w-0">
+                                <div class="w-8 h-8 rounded-xl ${rankBadge} flex items-center justify-center font-extrabold text-sm shrink-0 mt-0.5">
+                                    ${rank}
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">${offer.bank}</span>
+                                        <h3 class="text-sm sm:text-base font-bold text-slate-900">${offer.card}</h3>
+                                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${reqStyle.badge}">
+                                            ${offer.reqLabel}
+                                        </span>
+                                    </div>
+
+                                    <!-- 醒目前置條件說明條 -->
+                                    <div class="mt-2 px-3 py-2 rounded-xl border text-xs leading-relaxed ${reqStyle.box}">
+                                        <span class="font-bold">條件說明：</span>${offer.reqDetail}
+                                    </div>
+
+                                    <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">${offer.description}</p>
+
+                                    <div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
+                                        <span>📌 ${offer.capNote}</span>
+                                        <span>🏦 ${offer.account}</span>
+                                    </div>
+
+                                    ${calcBlock}
+                                </div>
+                            </div>
+
+                            <div class="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start border-t sm:border-t-0 border-slate-100 pt-2.5 sm:pt-0 shrink-0">
+                                <span class="text-[11px] font-medium text-slate-400 sm:hidden">有效回饋率</span>
+                                <div class="text-right">
+                                    <div class="text-2xl sm:text-3xl font-extrabold tracking-tight ${rank === 1 ? 'text-indigo-600' : 'text-slate-900'}">
+                                        ${rate}<span class="text-base font-bold">%</span>
+                                    </div>
+                                    <div class="hidden sm:block text-[11px] text-slate-400 font-medium">最高回饋</div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 9. 渲染：16 家銀行總覽 (Tab 2)
+        // =========================================================================
+        function renderOverview() {
+            const grid = document.getElementById('overview-grid');
+            const q = state.overviewSearch.trim().toLowerCase();
+
+            const filtered = BANKS_OVERVIEW.filter((item) => {
+                if (state.overviewFilter === 'richart' && !item.isRichart) return false;
+                if (state.overviewFilter === 'self' && item.isRichart) return false;
+                if (state.overviewFilter === 'jcb10' && !item.hasJcb10) return false;
+                if (state.overviewFilter === 'attention' && !item.needsAttention) return false;
+
+                if (q) {
+                    const customNote = state.customNotes[item.id] || '';
+                    const hay = [item.bank, item.account, item.notes, customNote, ...item.cards.map((c) => c.name)].join(' ').toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">找不到符合條件的銀行或卡片</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map((b) => {
+                const customNote = state.customNotes[b.id];
+                const accountBadge = b.isRichart
+                    ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                    : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+
+                const cardsHtml = b.cards.map((c) => {
+                    if (c.dead) {
+                        return `<span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-400 line-through text-xs font-medium">${c.name}</span>`;
+                    }
+                    if (c.jcb10) {
+                        return `<span class="px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">🎯 ${c.name}</span>`;
+                    }
+                    return `<span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium">${c.name}</span>`;
+                }).join('');
+
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 flex flex-col justify-between gap-3 hover:border-indigo-200 transition-all">
+                        <div class="space-y-2.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <h3 class="text-sm sm:text-base font-bold text-slate-900">${b.bank}</h3>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border shrink-0 ${accountBadge}">
+                                    ${b.isRichart ? 'Richart' : '自行扣款'}
+                                </span>
+                            </div>
+
+                            <div class="flex flex-wrap gap-1.5">${cardsHtml}</div>
+
+                            <p class="text-xs text-slate-600 leading-relaxed">${b.notes}</p>
+
+                            ${customNote ? `
+                                <div class="bg-indigo-50/70 border border-indigo-200/70 rounded-xl px-3 py-2 text-xs text-indigo-900">
+                                    <span class="font-bold">📝 我的備註：</span>${customNote}
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                <span>📅 ${b.billing}</span>
+                                <span>🏦 ${b.account}</span>
+                            </div>
+                            <button
+                                type="button"
+                                data-edit-bank="${b.id}"
+                                class="edit-note-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-600 hover:text-indigo-700 font-semibold transition-colors cursor-pointer"
+                            >
+                                ✏️ 編輯備註
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 10. 渲染：每月扣款日曆 (Tab 3)
+        // =========================================================================
+        function renderCalendar() {
+            const timeline = document.getElementById('calendar-timeline');
+            timeline.innerHTML = CALENDAR_DATA.map((entry) => {
+                const itemsHtml = entry.items.map((item) => {
+                    const badgeCls = item.highlight
+                        ? 'bg-amber-100 text-amber-800 border-amber-300'
+                        : item.isRichart
+                        ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                        : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                    const cardCls = item.highlight
+                        ? 'bg-amber-50/70 border-amber-200'
+                        : 'bg-slate-50/70 border-slate-200/80';
+
+                    return `
+                        <div class="rounded-xl border p-3 ${cardCls}">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-sm font-bold text-slate-900">${item.bank}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${badgeCls}">${item.account}</span>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-1">${item.detail}</p>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="relative pl-6 sm:pl-7">
+                        <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-indigo-600 ring-4 ring-white"></span>
+                        <div class="text-xs font-extrabold text-indigo-600 uppercase tracking-wider mb-1.5">${entry.day}</div>
+                        <div class="space-y-2">${itemsHtml}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 11. 備註編輯 Modal 控制
+        // =========================================================================
+        function openNoteModal(bankId) {
+            const bank = BANKS_OVERVIEW.find((b) => b.id === bankId);
+            if (!bank) return;
+            state.editingBankId = bankId;
+            document.getElementById('modal-title').textContent = `編輯備註：${bank.bank}`;
+            document.getElementById('modal-textarea').value = state.customNotes[bankId] || '';
+            document.getElementById('note-modal').classList.remove('hidden');
+            document.getElementById('modal-textarea').focus();
+        }
+
+        function closeNoteModal() {
+            state.editingBankId = null;
+            document.getElementById('note-modal').classList.add('hidden');
+        }
+
+        function saveNoteModal() {
+            if (!state.editingBankId) return;
+            const val = document.getElementById('modal-textarea').value.trim();
+            if (val) {
+                state.customNotes[state.editingBankId] = val;
+            } else {
+                delete state.customNotes[state.editingBankId];
+            }
+            try {
+                localStorage.setItem(STORAGE_KEY_NOTES, JSON.stringify(state.customNotes));
+            } catch (e) {
+                // 忽略私密瀏覽模式下的 localStorage 錯誤
+            }
+            closeNoteModal();
+            renderOverview();
+        }
+
+        // =========================================================================
+        // 12. 事件綁定與初始化
+        // =========================================================================
+        function initEvents() {
+            // 四大即時開關
+            document.getElementById('toggle-dbs').addEventListener('click', () => {
+                state.dbsAuto = !state.dbsAuto;
+                updateTogglesUI();
+                renderSearchResults();
+            });
+            document.getElementById('toggle-esun').addEventListener('click', () => {
+                state.esunAuto = !state.esunAuto;
+                updateTogglesUI();
+                renderSearchResults();
+            });
+            document.getElementById('toggle-cube').addEventListener('click', () => {
+                state.cubeLevel2 = !state.cubeLevel2;
+                updateTogglesUI();
+                renderSearchResults();
+            });
+            document.getElementById('toggle-sport').addEventListener('click', () => {
+                state.sportMet = !state.sportMet;
+                updateTogglesUI();
+                renderSearchResults();
+            });
+
+            // 幣別切換
+            document.getElementById('curr-twd').addEventListener('click', () => {
+                state.currency = 'TWD';
+                updateCurrencyUI();
+                renderSearchResults();
+            });
+            document.getElementById('curr-usd').addEventListener('click', () => {
+                state.currency = 'USD';
+                updateCurrencyUI();
+                renderSearchResults();
+            });
+
+            // 搜尋框與金額輸入
+            const searchInput = document.getElementById('search-input');
+            searchInput.addEventListener('input', (e) => {
+                state.query = e.target.value;
+                renderQuickChips();
+                renderSearchResults();
+            });
+            document.getElementById('clear-search-btn').addEventListener('click', () => {
+                state.query = '';
+                searchInput.value = '';
+                renderQuickChips();
+                renderSearchResults();
+                searchInput.focus();
+            });
+            document.getElementById('amount-input').addEventListener('input', (e) => {
+                state.amount = e.target.value;
+                updateCurrencyUI();
+                renderSearchResults();
+            });
+
+            // 前置條件快速過濾開關
+            const hideRegCheckbox = document.getElementById('filter-hide-register');
+            const onlyDirectCheckbox = document.getElementById('filter-only-direct');
+
+            hideRegCheckbox.addEventListener('change', (e) => {
+                state.hideRegister = e.target.checked;
+                renderSearchResults();
+            });
+            onlyDirectCheckbox.addEventListener('change', (e) => {
+                state.onlyDirect = e.target.checked;
+                if (state.onlyDirect) {
+                    state.hideRegister = true;
+                    hideRegCheckbox.checked = true;
+                }
+                renderSearchResults();
+            });
+
+            // 常用快選按鈕（事件委派）
+            document.getElementById('quick-chips').addEventListener('click', (e) => {
+                const btn = e.target.closest('.quick-chip-btn');
+                if (!btn) return;
+                const chipQuery = btn.getAttribute('data-chip-query');
+                state.query = state.query.trim().toLowerCase() === chipQuery.toLowerCase() ? '' : chipQuery;
+                searchInput.value = state.query;
+                renderQuickChips();
+                renderSearchResults();
+            });
+
+            // 分頁切換
+            document.querySelectorAll('.tab-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const target = btn.getAttribute('data-tab');
+                    state.activeTab = target;
+                    document.querySelectorAll('.tab-btn').forEach((b) => {
+                        const active = b.getAttribute('data-tab') === target;
+                        b.className = active
+                            ? 'tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-indigo-600 text-indigo-600 bg-indigo-50/50 transition-colors'
+                            : 'tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-medium rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition-colors';
+                    });
+                    document.querySelectorAll('.tab-panel').forEach((panel) => {
+                        panel.classList.toggle('hidden', panel.id !== `tab-${target}`);
+                    });
+                });
+            });
+
+            // 卡片總覽篩選與搜尋
+            document.querySelectorAll('.overview-filter-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    state.overviewFilter = btn.getAttribute('data-filter');
+                    document.querySelectorAll('.overview-filter-btn').forEach((b) => {
+                        const active = b.getAttribute('data-filter') === state.overviewFilter;
+                        b.className = active
+                            ? 'overview-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm'
+                            : 'overview-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
+                    });
+                    renderOverview();
+                });
+            });
+            document.getElementById('overview-search').addEventListener('input', (e) => {
+                state.overviewSearch = e.target.value;
+                renderOverview();
+            });
+
+            // 編輯備註事件委派
+            document.getElementById('overview-grid').addEventListener('click', (e) => {
+                const btn = e.target.closest('.edit-note-btn');
+                if (btn) openNoteModal(btn.getAttribute('data-edit-bank'));
+            });
+            document.getElementById('modal-close').addEventListener('click', closeNoteModal);
+            document.getElementById('modal-cancel').addEventListener('click', closeNoteModal);
+            document.getElementById('modal-save').addEventListener('click', saveNoteModal);
+            document.getElementById('note-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'note-modal') closeNoteModal();
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                initEvents();
+                updateTogglesUI();
+                updateCurrencyUI();
+                renderQuickChips();
+                renderSearchResults();
+                renderOverview();
+                renderCalendar();
+            } catch (err) {
+                console.error('初始化失敗：', err);
+            }
+        });
+    </script>
+</body>
+</html>
