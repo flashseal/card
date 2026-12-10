@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>我的信用卡優惠速查 v3.1</title>
+    <title>我的信用卡優惠速查 v3.2</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Noto Sans TC -->
@@ -48,9 +48,9 @@
                     <div>
                         <div class="flex items-center gap-2">
                             <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-tight">我的信用卡優惠速查</h1>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white">v3.1 嚴格校對</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white">v3.2 精準排序</span>
                         </div>
-                        <p class="text-xs text-slate-500">16 家銀行 2026H2～2027H1 官方公告校對・各回饋率嚴格拆分對應</p>
+                        <p class="text-xs text-slate-500">16 家銀行 2026H2～2027H1 官方公告校對・主要通路優先排序</p>
                     </div>
                 </div>
             </div>
@@ -140,7 +140,7 @@
                     <!-- 關鍵字搜尋框 -->
                     <div class="md:col-span-7">
                         <label for="search-input" class="block text-xs font-semibold text-slate-600 mb-1.5">
-                            輸入消費商店、通路、類別或卡片名稱
+                            輸入消費商店、通路、類別、卡片名稱或優惠內容
                         </label>
                         <div class="relative">
                             <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
@@ -151,7 +151,7 @@
                             <input
                                 id="search-input"
                                 type="text"
-                                placeholder="例如：LINE Pay、街口、全支付、悠遊付、全聯、Costco、Humble Bundle..."
+                                placeholder="例如：LINE Pay、街口、全支付、全國加油、Netflix、Spotify、Costco..."
                                 class="w-full pl-9 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
                             />
                             <button id="clear-search-btn" type="button" title="清除" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
@@ -309,7 +309,7 @@
     </div>
 
     <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
-        個人信用卡優惠速查 v3.1（查證基準日 2026/12/10）・備註儲存於本機瀏覽器・實際回饋以各銀行最新公告為準
+        個人信用卡優惠速查 v3.2（查證基準日 2026/12/10）・備註儲存於本機瀏覽器・實際回饋以各銀行最新公告為準
     </footer>
 
     <script>
@@ -368,7 +368,8 @@
             { label: '餐飲聚餐', query: '餐飲' },
             { label: '咖啡手搖', query: '咖啡' },
             { label: '超商', query: '超商' },
-            { label: '加油/高鐵', query: '高鐵' },
+            { label: '加油', query: '加油' },
+            { label: '高鐵', query: '高鐵' },
             { label: '影城/影音', query: '影城' },
             { label: '日本旅遊', query: '日本' },
             { label: '悠遊卡加值', query: '悠遊卡加值' },
@@ -376,7 +377,7 @@
         ];
 
         // =========================================================================
-        // 3. 16 家銀行優惠資料庫 (v3.1：嚴格拆分校對版，無重複、無跨回饋率誤判)
+        // 3. 16 家銀行優惠資料庫 (v3.2：嚴格拆分 + 主要通路優先排序)
         // reqType: 'register' (紅：需登錄) | 'switch' (黃：需切換/勾選) | 'qualify' (紫：需門檻/條件) | 'direct' (綠：免登錄免切換)
         // =========================================================================
         const OFFERS_DATA = [
@@ -734,9 +735,9 @@
                 capNote: '國外一般消費 2.5% 無上限（國外 LINE Pay 最高 4%）',
                 reqType: 'qualify',
                 reqLabel: '🎯 需符 DAWAY GO 等級',
-                reqDetail: '國外一般消費享 2.5% LINE POINTS 無上限；國外綁 LINE Pay 可再加碼 1.5% 達 4%（與國內共用 300 點上限）。',
+                reqDetail: '國外一般消費享 2.5% LINE POINTS 無上限；國外綁 LINE Pay 可再加碼 1.5% 達 4%（與國內共用 300 點上限）。大額海外備用，優先仍建議永豐大戶 4.5% 或台新玩旅刷 3.3%。',
                 account: '永豐大戶自扣（3號扣）',
-                description: '國外消費 2.5% LINE POINTS 無上限（大額海外備用，優先仍建議用永豐大戶 4.5% 或台新玩旅刷 3.3%）。',
+                description: '國外實體與海外線上消費 2.5% LINE POINTS 無上限。',
                 keywords: ['海外', '國外網購', '海外實體', '永豐', 'daway', '大衛']
             },
 
@@ -806,9 +807,9 @@
                 capNote: '綁 Pi App 滿 $499 享 5%（須登錄＋玉山自扣；無自扣僅 1%）',
                 reqType: 'register',
                 reqLabel: '⚠️ 需登錄＋玉山自扣（至 2027/2/28）',
-                reqDetail: '2026/9/1～2027/2/28 綁 Pi 拍錢包 App 單筆滿 $499 享 5% P 幣（月上限 300 點），須登錄且「玉山帳戶自扣」才拿得到；未設自扣僅 1%。',
+                reqDetail: '2026/9/1～2027/2/28 綁 Pi 拍錢包 App 單筆滿 $499 享 5% P 幣（月上限 300 點），須登錄且「玉山帳戶自扣」才拿得到；未設自扣僅 1%（一般消費滿 3 萬登錄另享 3%）。',
                 account: 'Richart（28號扣）',
-                description: '綁定 Pi 拍錢包 App 單筆滿 $499 享 5% P 幣；一般消費滿 3 萬登錄享 3%。',
+                description: '綁定 Pi 拍錢包 App 單筆滿 $499 享 5% P 幣。',
                 keywords: ['pi', 'pi拍錢包', '行動支付', '玉山']
             },
             {
@@ -841,6 +842,20 @@
             },
 
             // --- 聯邦銀行 ---
+            {
+                id: 'ubot-npc-gas',
+                bank: '聯邦銀行',
+                card: '全國加油聯名卡 (JCB)',
+                getRate: () => 6.7,
+                cap: null,
+                capNote: '等效約 6.7%｜週六自助集 2 幣/L；週三憑券最高降 2.3 元/L；平日自助降 1.3~1.8 元/L',
+                reqType: 'direct',
+                reqLabel: '✅ 週六選集點・其餘選現場降價',
+                reqDetail: '★ 刷卡口訣：除「週六」選集點（自助 2 幣/L、人工 1.4 幣/L，1 幣折 1 元）外，其餘日期一律選「現場降價」（週三憑 APP 券滿 25L 最高降 2.3 元/L、平日自助降 1.3~1.8 元/L）。降價與集點二選一，以 95 汽油 $30/L 估算等效回饋約 6.7%。',
+                account: 'New New Bank 自扣（23號繳）',
+                description: '全國加油站專屬：週六選集點（APP 加油幣 2 幣/L），週三與平日選現場降價（每公升降 1.3～2.3 元）；另享免費市區停車最高 2 小時/日（至 2027/1/31）。',
+                keywords: ['全國加油', '全國加油站', '加油', '自助加油', '汽油', '停車', '聯邦', 'jcb']
+            },
             {
                 id: 'ubot-line-even',
                 bank: '聯邦銀行',
@@ -880,7 +895,7 @@
                 reqLabel: '✅ 已符聯邦自扣免登錄',
                 reqDetail: '已設 New New Bank 自扣（內放 15 萬享 2%），海外消費（實體與線上）享 3% LINE POINTS 無上限（國內一般 1%）。',
                 account: 'New New Bank 自扣（23號繳）',
-                description: '海外實體與海外線上消費 3% LINE POINTS 無上限，國內一般消費 1%。',
+                description: '海外實體與海外線上消費 3% LINE POINTS 無上限。',
                 keywords: ['海外', '國外網購', '海外實體', 'humble bundle', 'humble', '日本', '韓國', '歐洲', '美國', '旅遊', '聯邦', '賴點']
             },
 
@@ -924,9 +939,9 @@
                 capNote: '每卡每月自動加值 $500 享 10%（上限 $50，每卡每年限 3 次）',
                 reqType: 'register',
                 reqLabel: '⚠️ 需每月 1 號 09:00 搶登錄',
-                reqDetail: 'JCB 官網每月 1 號早上 09:00 開放搶登錄（名額有限秒殺），成功登錄當月悠遊卡自動加值 $500 享 10%（$50）；每卡每年最多中 3 次，你手上有 10 張以上 JCB 悠遊卡可輪流登錄。',
+                reqDetail: 'JCB 官網每月 1 號早上 09:00 開放搶登錄（名額有限秒殺），成功登錄當月悠遊卡自動加值 $500 享 10%（$50）；每卡每年最多中 3 次，未搶到可改用遠東快樂卡 5% 或永豐大戶卡 3% 免登錄。',
                 account: '各發卡行原扣款帳戶',
-                description: '全台悠遊卡自動加值最高 10% 回饋（未搶到可改用遠東快樂卡 5% 或永豐大戶卡 3% 免登錄）。',
+                description: '全台悠遊卡自動加值最高 10% 回饋（每卡每月上限 $50）。',
                 keywords: ['悠遊卡加值', '悠遊卡', '自動加值', 'jcb', '交通']
             },
 
@@ -984,10 +999,10 @@
                 capNote: '日本三大交通卡儲值最高 10%（每季限量 3 萬名）',
                 reqType: 'register',
                 reqLabel: '⚠️ 需每季搶登錄',
-                reqDetail: '須每季登錄（限量 30,000 名），Apple Pay 儲值日本 Suica / PASMO / ICOCA 享最高 10% 回饋。',
+                reqDetail: '須每季登錄（限量 30,000 名），透過 Apple Pay 儲值日本 Suica / PASMO / ICOCA 享最高 10% 回饋（限日本交通卡儲值，非一般 Apple Pay 消費）。',
                 account: 'Richart（20號扣）',
-                description: 'Apple Pay 儲值日本 Suica、PASMO、ICOCA 交通卡最高 10%。',
-                keywords: ['suica', 'icoca', 'pasmo', '日本', '日本旅遊', '富邦', 'j卡', 'ju']
+                description: '日本三大交通卡（Suica、PASMO、ICOCA）儲值最高 10%。',
+                keywords: ['suica', 'icoca', 'pasmo', '日本', '日本旅遊', '日本交通卡', '富邦', 'j卡', 'ju']
             },
             {
                 id: 'fubon-j-travel',
@@ -1040,9 +1055,9 @@
                 capNote: 'Costco 賣場內 / Uber Eats 好市多 2% 無上限（延至 2027 底）',
                 reqType: 'direct',
                 reqLabel: '✅ 免登錄直接刷（延至 2027/12/31）',
-                reqDetail: '核心權益已延長至 2027/12/31！全台 Costco 賣場內（含 Costco Pay）與 Uber Eats 好市多專區享 2% 無上限（分期不回饋）。',
+                reqDetail: '核心權益已延長至 2027/12/31！全台 Costco 賣場內（含 Costco Pay）與 Uber Eats 好市多專區享 2% 無上限（店外一般消費 1%，分期不回饋）。',
                 account: 'Richart（20號扣）',
-                description: '全台 Costco 賣場內與 Uber Eats 好市多專區 2% 好多金無上限（店外一般消費 1%）。',
+                description: '全台 Costco 賣場內與 Uber Eats 好市多專區 2% 好多金無上限。',
                 keywords: ['costco', '好市多', 'costco pay', '外送', 'ubereats', 'uber eats', '富邦']
             },
             {
@@ -1100,9 +1115,9 @@
                 capNote: '全支付最高 3% 全點（每週上限 30 點，排除全聯）',
                 reqType: 'qualify',
                 reqLabel: '🎯 排除全聯/大全聯（至 2026/12/31）',
-                reqDetail: '綁定全支付於非全聯合作通路享最高 3% 全點（每週上限 30 點，至 2026/12/31）。',
+                reqDetail: '綁定全支付於非全聯合作通路享最高 3% 全點（每週上限 30 點，排除全聯/大全聯/繳費，至 2026/12/31）。',
                 account: 'Richart（23號扣）',
-                description: '全支付一般合作商店（排除全聯/大全聯/繳費）最高 3% 全點。',
+                description: '全支付一般合作商店最高 3% 全點回饋。',
                 keywords: ['全支付', '行動支付', '華南']
             },
             {
@@ -1279,6 +1294,7 @@
                 id: 'ubot',
                 bank: '7. 聯邦銀行',
                 cards: [
+                    { name: '全國加油聯名卡 (JCB・週六集點/平日降價)' },
                     { name: '賴點卡 (V・偶數日LINE Pay 6%/海外3%)' },
                     { name: '吉鶴卡 (JY・日本最高 5%)', jcb10: true },
                     { name: '原註「投資回饋卡」（請核對是否為理財型）' }
@@ -1288,7 +1304,7 @@
                 isRichart: false,
                 hasJcb10: true,
                 needsAttention: true,
-                notes: '【至 2026/12/31】賴點卡 2026H2 改「偶數日」綁 LINE Pay 滿 $100 指定餐飲/手搖/生活 6%（月上限 150 點），海外 3% 無上限。吉鶴卡日幣 2.5% 無上限、日本 QUICPay 5%。'
+                notes: '【至 2026/12/31】全國加油卡：週六選集點(2幣/L)，其餘一律選現場降價(自助1.3~2.3元/L)。賴點卡偶數日 LINE Pay 滿 $100 指定餐飲/手搖/生活 6%（上限 150 點），海外 3% 無上限。吉鶴卡日幣 2.5% 無上限、日本 QUICPay 5%。'
             },
             {
                 id: 'feib',
@@ -1661,37 +1677,43 @@
 
             clearBtn.classList.toggle('hidden', q.length === 0);
 
-            // 1. 關鍵字比對（僅比對銀行、卡名與適用通路關鍵字，避免說明文字誤判）
+            // 1. 關鍵字比對：區分「主要通路命中 (primary)」與「優惠內容命中 (desc)」
             let matched = [];
             if (!qLower) {
-                matched = [...OFFERS_DATA];
+                matched = OFFERS_DATA.map((offer) => ({ offer, isPrimary: true }));
                 resultsTitle.textContent = '🏆 全部高回饋方案總覽（依回饋率由高到低）';
             } else {
                 const tokens = qLower.split(/\s+/).filter(Boolean);
-                matched = OFFERS_DATA.filter((offer) => {
-                    const haystack = [
+                OFFERS_DATA.forEach((offer) => {
+                    const primaryHaystack = [
                         offer.bank,
                         offer.card,
                         ...offer.keywords
                     ].join(' ').toLowerCase();
-                    return tokens.every((t) => haystack.includes(t));
+                    const fullHaystack = `${primaryHaystack} ${offer.description.toLowerCase()}`;
+
+                    if (tokens.every((t) => fullHaystack.includes(t))) {
+                        const isPrimary = tokens.every((t) => primaryHaystack.includes(t));
+                        matched.push({ offer, isPrimary });
+                    }
                 });
                 resultsTitle.textContent = `「${q}」推薦刷卡排序`;
             }
 
             // 2. 前置條件快速過濾
             if (state.onlyDirect) {
-                matched = matched.filter((o) => o.reqType === 'direct');
+                matched = matched.filter((m) => m.offer.reqType === 'direct');
             } else if (state.hideRegister) {
-                matched = matched.filter((o) => o.reqType !== 'register');
+                matched = matched.filter((m) => m.offer.reqType !== 'register');
             }
 
-            // 3. 依有效回饋率由高到低排序（同回饋率時：免登錄 > 需切換 > 需門檻 > 需登錄）
+            // 3. 排序：主要通路命中優先 > 有效回饋率由高到低 > 免登錄 > 需切換 > 需門檻 > 需登錄
             const reqPriority = { direct: 4, switch: 3, qualify: 2, register: 1 };
             matched.sort((a, b) => {
-                const rateDiff = getEffectiveRate(b) - getEffectiveRate(a);
+                if (a.isPrimary !== b.isPrimary) return a.isPrimary ? -1 : 1;
+                const rateDiff = getEffectiveRate(b.offer) - getEffectiveRate(a.offer);
                 if (rateDiff !== 0) return rateDiff;
-                return (reqPriority[b.reqType] || 0) - (reqPriority[a.reqType] || 0);
+                return (reqPriority[b.offer.reqType] || 0) - (reqPriority[a.offer.reqType] || 0);
             });
 
             resultsCount.textContent = `共 ${matched.length} 個方案`;
@@ -1709,7 +1731,7 @@
                 return;
             }
 
-            resultsList.innerHTML = matched.map((offer, idx) => {
+            resultsList.innerHTML = matched.map(({ offer, isPrimary }, idx) => {
                 const rate = getEffectiveRate(offer);
                 const rank = idx + 1;
                 const calc = calculateCashback(offer, state.amount);
@@ -1751,6 +1773,10 @@
                     }
                 }
 
+                const secondaryTag = !isPrimary
+                    ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">特定場域/內容符合</span>`
+                    : '';
+
                 return `
                     <article class="bg-white rounded-2xl border ${reqStyle.cardBorder} p-4 sm:p-5 transition-all hover:shadow-md">
                         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
@@ -1765,6 +1791,7 @@
                                         <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${reqStyle.badge}">
                                             ${offer.reqLabel}
                                         </span>
+                                        ${secondaryTag}
                                     </div>
 
                                     <!-- 醒目前置條件說明條 -->
