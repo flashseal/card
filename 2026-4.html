@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>我的信用卡優惠速查 v3.2</title>
+    <title>我的信用卡優惠速查 v3.3</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Noto Sans TC -->
@@ -36,106 +36,70 @@
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
-    <!-- 頂部導覽與四大即時狀態開關列 -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-3.5 pb-0">
-            <!-- 標題列 -->
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-3">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm font-bold text-lg">
+    <!-- 頂部導覽（已取消 sticky 固定，滑動時不佔手機螢幕） -->
+    <header class="bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-3 pb-0">
+            <!-- 精簡標題列 -->
+            <div class="flex items-center justify-between gap-2 pb-2.5">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm font-bold text-base shrink-0">
                         💳
                     </div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-tight">我的信用卡優惠速查</h1>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white">v3.2 精準排序</span>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <h1 class="text-base sm:text-xl font-bold text-slate-900 tracking-tight leading-tight truncate">我的信用卡優惠速查</h1>
+                            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white shrink-0">v3.3</span>
                         </div>
-                        <p class="text-xs text-slate-500">16 家銀行 2026H2～2027H1 官方公告校對・主要通路優先排序</p>
+                        <p class="text-[11px] text-slate-500 truncate">16 家銀行 2026H2～2027H1 官方校對・星展自扣＆運動已預設達標</p>
                     </div>
                 </div>
             </div>
 
-            <!-- 四大即時狀態開關列 -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pb-3">
-                <!-- 開關 1：星展自扣 -->
-                <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                    <div class="min-w-0">
-                        <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                            <span>星展自扣</span>
-                            <span id="dbs-badge" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">已設自扣</span>
-                        </div>
-                        <div id="dbs-sub" class="text-[11px] text-slate-500 truncate mt-0.5">傳說精選享 10%</div>
-                    </div>
-                    <button id="toggle-dbs" type="button" role="switch" aria-checked="true" class="relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-emerald-500 transition-colors duration-200 focus:outline-none">
-                        <span id="knob-dbs" class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition duration-200 translate-x-5"></span>
-                    </button>
-                </div>
+            <!-- 方案 B：單行雙膠囊按鈕（記憶於 localStorage） -->
+            <div class="flex items-center gap-2 pb-2.5">
+                <button
+                    id="pill-esun"
+                    type="button"
+                    aria-pressed="false"
+                    class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer select-none bg-amber-50 border-amber-200 text-amber-900 hover:bg-amber-100"
+                >
+                    <span id="dot-esun" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+                    <span id="label-esun" class="truncate">玉山自扣：關 (Richart)</span>
+                </button>
 
-                <!-- 開關 2：玉山自扣 -->
-                <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                    <div class="min-w-0">
-                        <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                            <span>玉山自扣</span>
-                            <span id="esun-badge" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">Richart 扣</span>
-                        </div>
-                        <div id="esun-sub" class="text-[11px] text-slate-500 truncate mt-0.5">Unicard 2.8% / U Bear 2.5%</div>
-                    </div>
-                    <button id="toggle-esun" type="button" role="switch" aria-checked="false" class="relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-300 transition-colors duration-200 focus:outline-none">
-                        <span id="knob-esun" class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition duration-200 translate-x-0"></span>
-                    </button>
-                </div>
-
-                <!-- 開關 3：國泰 CUBE 等級 -->
-                <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                    <div class="min-w-0">
-                        <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                            <span>國泰 CUBE</span>
-                            <span id="cube-badge" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-700">Level 1</span>
-                        </div>
-                        <div id="cube-sub" class="text-[11px] text-slate-500 truncate mt-0.5">四大權益 2%（全支付固定2%）</div>
-                    </div>
-                    <button id="toggle-cube" type="button" role="switch" aria-checked="false" class="relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-slate-300 transition-colors duration-200 focus:outline-none">
-                        <span id="knob-cube" class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition duration-200 translate-x-0"></span>
-                    </button>
-                </div>
-
-                <!-- 開關 4：永豐 SPORT 運動達標 -->
-                <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                    <div class="min-w-0">
-                        <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                            <span>永豐 SPORT</span>
-                            <span id="sport-badge" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">已達標</span>
-                        </div>
-                        <div id="sport-sub" class="text-[11px] text-slate-500 truncate mt-0.5">行動支付 5% / 4%（大咖App）</div>
-                    </div>
-                    <button id="toggle-sport" type="button" role="switch" aria-checked="true" class="relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-emerald-500 transition-colors duration-200 focus:outline-none">
-                        <span id="knob-sport" class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow transition duration-200 translate-x-5"></span>
-                    </button>
-                </div>
+                <button
+                    id="pill-cube"
+                    type="button"
+                    aria-pressed="false"
+                    class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer select-none bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200"
+                >
+                    <span id="dot-cube" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+                    <span id="label-cube" class="truncate">國泰 CUBE：L1 (2%)</span>
+                </button>
             </div>
 
             <!-- 主要分頁導覽 (Tabs) -->
-            <nav class="flex gap-1.5 overflow-x-auto" aria-label="主要功能分頁">
-                <button data-tab="search" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-indigo-600 text-indigo-600 bg-indigo-50/50 transition-colors">
-                    🔍 刷卡優惠速查
+            <nav class="flex gap-1 overflow-x-auto" aria-label="主要功能分頁">
+                <button data-tab="search" class="tab-btn whitespace-nowrap px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-indigo-600 text-indigo-600 bg-indigo-50/50 transition-colors">
+                    🔍 優惠速查
                 </button>
-                <button data-tab="overview" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-medium rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition-colors">
-                    💳 卡片總覽 (16家)
+                <button data-tab="overview" class="tab-btn whitespace-nowrap px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition-colors">
+                    💳 總覽 (16家)
                 </button>
-                <button data-tab="calendar" class="tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-medium rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition-colors">
-                    📅 每月扣款日曆
+                <button data-tab="calendar" class="tab-btn whitespace-nowrap px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition-colors">
+                    📅 扣款日曆
                 </button>
             </nav>
         </div>
     </header>
 
     <!-- 主要內容區 -->
-    <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 flex-1">
+    <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-5 flex-1">
 
         <!-- ==================== Tab 1: 刷卡優惠速查 ==================== -->
         <section id="tab-search" class="tab-panel space-y-4 animate-fade-in">
             <!-- 搜尋與金額輸入卡片 -->
-            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 space-y-3.5">
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
                     <!-- 關鍵字搜尋框 -->
                     <div class="md:col-span-7">
@@ -151,7 +115,7 @@
                             <input
                                 id="search-input"
                                 type="text"
-                                placeholder="例如：LINE Pay、街口、全支付、全國加油、Netflix、Spotify、Costco..."
+                                placeholder="例如：LINE Pay、街口、全支付、全國加油、Netflix、Costco..."
                                 class="w-full pl-9 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
                             />
                             <button id="clear-search-btn" type="button" title="清除" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
@@ -200,19 +164,33 @@
             </div>
 
             <!-- 搜尋結果標題列與快速條件篩選 -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-1">
-                <div class="flex items-center gap-2">
-                    <h2 id="results-title" class="text-sm sm:text-base font-bold text-slate-800"></h2>
-                    <span id="results-count" class="text-xs font-medium text-slate-500"></span>
+            <div class="flex flex-col gap-2.5 px-1">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <h2 id="results-title" class="text-sm sm:text-base font-bold text-slate-800"></h2>
+                        <span id="results-count" class="text-xs font-medium text-slate-500"></span>
+                    </div>
+                    <!-- 本月已滿額計數與一鍵重置 -->
+                    <div id="full-summary-bar" class="hidden items-center gap-1.5 text-xs">
+                        <span id="full-summary-text" class="px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 font-semibold"></span>
+                        <button id="reset-full-btn" type="button" class="px-2.5 py-1 rounded-full bg-white border border-slate-300 text-slate-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 font-semibold transition-colors cursor-pointer">
+                            全部重置
+                        </button>
+                    </div>
                 </div>
+
                 <div class="flex flex-wrap items-center gap-2">
                     <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer hover:bg-slate-50 select-none shadow-sm">
+                        <input id="filter-hide-full" type="checkbox" class="rounded border-slate-300 text-slate-700 focus:ring-slate-500">
+                        <span>隱藏本月已滿</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer hover:bg-slate-50 select-none shadow-sm">
                         <input id="filter-hide-register" type="checkbox" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500">
-                        <span>隱藏需登錄卡片</span>
+                        <span>隱藏需登錄</span>
                     </label>
                     <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer hover:bg-slate-50 select-none shadow-sm">
                         <input id="filter-only-direct" type="checkbox" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
-                        <span>只看免登錄免切換（無腦刷）</span>
+                        <span>只看無腦刷</span>
                     </label>
                 </div>
             </div>
@@ -309,25 +287,38 @@
     </div>
 
     <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
-        個人信用卡優惠速查 v3.2（查證基準日 2026/12/10）・備註儲存於本機瀏覽器・實際回饋以各銀行最新公告為準
+        個人信用卡優惠速查 v3.3（查證基準日 2026/12/10）・資格開關、本月已滿額（跨月自動歸零）與備註皆儲存在本機瀏覽器
     </footer>
 
     <script>
         // =========================================================================
-        // 1. 狀態管理 (State)
+        // 1. 狀態管理與 localStorage 持久化 (State)
         // =========================================================================
         const USD_TO_TWD = 32.5;
         const FOREIGN_FEE_RATE = 0.015; // 1.5% 海外交易手續費
         const STORAGE_KEY_NOTES = 'my_cc_custom_notes_v3';
+        const STORAGE_KEY_PREFS = 'my_cc_prefs_v33';
+        const STORAGE_KEY_FULL = 'my_cc_full_offers_v33';
+
+        function getCurrentMonthKey() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            return `${y}-${m}`;
+        }
+
+        const CURRENT_MONTH = getCurrentMonthKey();
 
         const state = {
-            dbsAuto: true,        // 星展帳戶自扣（傳說對決 10% 必要條件）
-            esunAuto: false,      // 玉山臺幣自扣（預設 Richart 扣款）
-            cubeLevel2: false,    // 國泰 CUBE Level 2（預設 Level 1）
-            sportMet: true,       // 永豐 SPORT 運動達標（大咖 DACARD App）
+            dbsAuto: true,        // 已確認完成，預設永久開啟
+            sportMet: true,       // 預設永久達標
+            esunAuto: false,      // 玉山臺幣自扣（記憶於 localStorage）
+            cubeLevel2: false,    // 國泰 CUBE Level 2（記憶於 localStorage）
+            fullOffers: [],       // 本月額度已滿的 offer.id 陣列（跨月自動歸零）
             currency: 'TWD',      // 'TWD' | 'USD'
             query: '',
             amount: '',
+            hideFull: false,
             hideRegister: false,
             onlyDirect: false,
             activeTab: 'search',
@@ -337,11 +328,48 @@
             editingBankId: null
         };
 
+        // 載入 localStorage 資料
         try {
-            const saved = localStorage.getItem(STORAGE_KEY_NOTES);
-            if (saved) state.customNotes = JSON.parse(saved);
+            const savedNotes = localStorage.getItem(STORAGE_KEY_NOTES);
+            if (savedNotes) state.customNotes = JSON.parse(savedNotes);
+
+            const savedPrefs = localStorage.getItem(STORAGE_KEY_PREFS);
+            if (savedPrefs) {
+                const parsed = JSON.parse(savedPrefs);
+                if (typeof parsed.esunAuto === 'boolean') state.esunAuto = parsed.esunAuto;
+                if (typeof parsed.cubeLevel2 === 'boolean') state.cubeLevel2 = parsed.cubeLevel2;
+            }
+
+            const savedFull = localStorage.getItem(STORAGE_KEY_FULL);
+            if (savedFull) {
+                const parsedFull = JSON.parse(savedFull);
+                if (parsedFull && parsedFull.month === CURRENT_MONTH && Array.isArray(parsedFull.ids)) {
+                    state.fullOffers = parsedFull.ids;
+                } else {
+                    // 跨月自動歸零
+                    localStorage.setItem(STORAGE_KEY_FULL, JSON.stringify({ month: CURRENT_MONTH, ids: [] }));
+                }
+            }
         } catch (e) {
-            state.customNotes = {};
+            // 忽略私密瀏覽模式下的 localStorage 錯誤
+        }
+
+        function persistPrefs() {
+            try {
+                localStorage.setItem(STORAGE_KEY_PREFS, JSON.stringify({
+                    esunAuto: state.esunAuto,
+                    cubeLevel2: state.cubeLevel2
+                }));
+            } catch (e) {}
+        }
+
+        function persistFullOffers() {
+            try {
+                localStorage.setItem(STORAGE_KEY_FULL, JSON.stringify({
+                    month: CURRENT_MONTH,
+                    ids: state.fullOffers
+                }));
+            } catch (e) {}
         }
 
         // =========================================================================
@@ -377,8 +405,7 @@
         ];
 
         // =========================================================================
-        // 3. 16 家銀行優惠資料庫 (v3.2：嚴格拆分 + 主要通路優先排序)
-        // reqType: 'register' (紅：需登錄) | 'switch' (黃：需切換/勾選) | 'qualify' (紫：需門檻/條件) | 'direct' (綠：免登錄免切換)
+        // 3. 16 家銀行優惠資料庫 (v3.3：嚴格拆分 + 主要通路優先排序)
         // =========================================================================
         const OFFERS_DATA = [
             // --- 凱基 KGI ---
@@ -474,13 +501,13 @@
                 id: 'dbs-aov',
                 bank: '星展 DBS',
                 card: '傳說對決聯名卡 (V)',
-                getRate: (s) => s.dbsAuto ? 10 : 1,
+                getRate: () => 10,
                 cap: 5555,
-                capNote: '精選通路 10%（加碼上限 500 點，刷 $5,555；無星展自扣僅 1%）',
-                reqType: 'qualify',
-                reqLabel: '🎯 須綁定「星展帳戶」自扣',
-                reqDetail: '官方規定須以星展銀行帳戶設定信用卡自動轉帳付款才享 9% 加碼（未設自扣僅 1%，至 2026/12/31）。速食門市須透過有傳回店名的支付方式避開小額支付排除。',
-                account: '星展（3結/21繳）',
+                capNote: '精選通路 10%（加碼上限 500 點，刷 $5,555）',
+                reqType: 'direct',
+                reqLabel: '✅ 已設星展自扣免登錄',
+                reqDetail: '已確認完成星展帳戶自扣！精選通路享 10%（上限 $5,555，至 2026/12/31）。速食門市須透過有傳回店名的支付方式避開小額支付排除。',
+                account: '星展自扣（3結/21繳）',
                 description: '生活玩家精選 10%：蝦皮、淘寶、Uber Eats、foodpanda、App Store、Google Play、Steam、Nintendo、PlayStation、Netflix、Disney+、YouTube Premium、Spotify、麥當勞/肯德基/必勝客/摩斯/拿坡里。',
                 keywords: ['蝦皮', '淘寶', '外送', 'ubereats', 'uber eats', 'foodpanda', 'app store', 'google play', 'steam', 'nintendo', 'switch', 'playstation', 'ps5', 'netflix', 'disney+', 'youtube', 'spotify', '影音', '麥當勞', '肯德基', '必勝客', 'pizzahut', '摩斯', '速食', '遊戲', '星展', '傳說對決']
             },
@@ -494,7 +521,7 @@
                 reqType: 'direct',
                 reqLabel: '✅ 免登錄直接刷（限海外實體）',
                 reqDetail: '限日本、韓國、泰國、新加坡、美洲「實體商店」刷卡消費（不含網購），免登錄直接享 5%（至 2026/12/31）。',
-                account: '星展（3結/21繳）',
+                account: '星展自扣（3結/21繳）',
                 description: '日本、韓國、泰國、新加坡、美洲實體商店刷卡 5% 現金紅利。',
                 keywords: ['日本', '日本旅遊', '日本實體', '韓國', '泰國', '新加坡', '美國', '海外實體', '旅遊', '星展', 'eco']
             },
@@ -508,7 +535,7 @@
                 reqType: 'direct',
                 reqLabel: '✅ 免登錄直接刷',
                 reqDetail: '國內一般消費、保費與超商綁街口支付均為 1% 現金紅利無上限（海外實體才是 5%）。',
-                account: '星展（3結/21繳）',
+                account: '星展自扣（3結/21繳）',
                 description: '國內一般消費、保費、超商街口支付 1% 無上限（適合當超商街口保底卡）。',
                 keywords: ['保費', '超商', '7-11', '全家', '街口', '一般消費', '無腦刷', '星展', 'eco']
             },
@@ -660,12 +687,12 @@
                 id: 'sinopac-sport',
                 bank: '永豐銀行',
                 card: 'SPORT 卡 (M)',
-                getRate: (s) => s.sportMet ? 5 : 1,
+                getRate: () => 5,
                 cap: 5000,
-                capNote: '達標前 $5,000 享 5%、$5,001~$10,000 享 4%（日曆月）',
+                capNote: '前 $5,000 享 5%、$5,001~$10,000 享 4%（日曆月）',
                 reqType: 'qualify',
                 reqLabel: '🎯 需「大咖 App」運動達標',
-                reqDetail: '原汗水不白流 App 已下架，須改用「大咖 DACARD APP」啟用運動數據＋電子帳單＋月達 10,000 大卡或 10 次畫圈（2026H2 已調降為前 $5,000 享 5%、後 $5,000 享 4%）。',
+                reqDetail: '原汗水不白流 App 已下架，須使用「大咖 DACARD APP」同步運動數據＋電子帳單＋月達 10,000 大卡或 10 次畫圈（前 $5,000 享 5%、後 $5,000 享 4%）。',
                 account: '永豐大戶自扣（3號扣）',
                 description: 'Apple Pay / Google Pay / Samsung Pay / Garmin Pay、App Store、Google Play、Steam、Nintendo、PlayStation、指定運動健身與醫藥保健。',
                 keywords: ['apple pay', 'google pay', 'samsung pay', 'garmin pay', '行動支付', 'app store', 'google play', 'humble bundle', 'humble', 'steam', 'nintendo', 'playstation', '遊戲', '藥妝', '永豐', 'sport']
@@ -1233,15 +1260,15 @@
                 id: 'dbs',
                 bank: '3. 星展銀行 (DBS)',
                 cards: [
-                    { name: '傳說對決 (V・精選 10% 須星展自扣)' },
+                    { name: '傳說對決 (V・精選 10% 已設星展自扣)' },
                     { name: 'eco 極簡卡 (M・日韓泰新美 5%)' }
                 ],
                 billing: '3 號結帳 / 21 號繳款',
-                account: '請確認是否已設星展帳戶自扣',
+                account: '星展帳戶自扣（已確認完成）',
                 isRichart: false,
                 hasJcb10: false,
-                needsAttention: true,
-                notes: '【至 2026/12/31】傳說對決 10%（上限 $5,555）須綁星展自扣！含蝦皮/淘寶/外送/雙商店/Steam/影音/速食。eco 日韓泰新美實體 5%，國內/保費/超商街口 1%。'
+                needsAttention: false,
+                notes: '【至 2026/12/31】傳說對決 10%（上限 $5,555）已確認符合星展自扣！含蝦皮/淘寶/外送/雙商店/Steam/影音/速食。eco 日韓泰新美實體 5%，國內/保費/超商街口 1%。'
             },
             {
                 id: 'esun',
@@ -1450,7 +1477,7 @@
                 ]
             },
             { day: '20 號', items: [{ bank: '台北富邦', account: 'Richart', isRichart: true, detail: '4 號結帳（Costco、J/Ju、數位生活）' }] },
-            { day: '21 號', items: [{ bank: '星展 DBS', account: '請確認是否為星展自扣', isRichart: false, highlight: true, detail: '3 號結帳（傳說 10% 須綁定星展帳戶自扣）' }] },
+            { day: '21 號', items: [{ bank: '星展 DBS', account: '星展自扣（已確認）', isRichart: false, detail: '3 號結帳（傳說 10% / eco 極簡卡）' }] },
             {
                 day: '23 號',
                 items: [
@@ -1475,6 +1502,10 @@
         // =========================================================================
         function getEffectiveRate(offer) {
             return offer.getRate(state);
+        }
+
+        function isOfferFull(offerId) {
+            return state.fullOffers.includes(offerId);
         }
 
         function calculateCashback(offer, rawAmount) {
@@ -1529,85 +1560,49 @@
             }
         }
 
-        function updateTogglesUI() {
-            // 星展
-            const dbsBtn = document.getElementById('toggle-dbs');
-            const dbsKnob = document.getElementById('knob-dbs');
-            const dbsBadge = document.getElementById('dbs-badge');
-            const dbsSub = document.getElementById('dbs-sub');
-            dbsBtn.setAttribute('aria-checked', String(state.dbsAuto));
-            if (state.dbsAuto) {
-                dbsBtn.classList.replace('bg-slate-300', 'bg-emerald-500');
-                dbsKnob.classList.replace('translate-x-0', 'translate-x-5');
-                dbsBadge.textContent = '已設自扣';
-                dbsBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800';
-                dbsSub.textContent = '傳說精選享 10%';
-            } else {
-                dbsBtn.classList.replace('bg-emerald-500', 'bg-slate-300');
-                dbsKnob.classList.replace('translate-x-5', 'translate-x-0');
-                dbsBadge.textContent = '未設自扣';
-                dbsBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800';
-                dbsSub.textContent = '傳說對決僅 1%（無加碼）';
-            }
-
-            // 玉山
-            const esunBtn = document.getElementById('toggle-esun');
-            const esunKnob = document.getElementById('knob-esun');
-            const esunBadge = document.getElementById('esun-badge');
-            const esunSub = document.getElementById('esun-sub');
-            esunBtn.setAttribute('aria-checked', String(state.esunAuto));
+        function updatePillsUI() {
+            // 玉山自扣膠囊
+            const esunBtn = document.getElementById('pill-esun');
+            const esunDot = document.getElementById('dot-esun');
+            const esunLabel = document.getElementById('label-esun');
+            esunBtn.setAttribute('aria-pressed', String(state.esunAuto));
             if (state.esunAuto) {
-                esunBtn.classList.replace('bg-slate-300', 'bg-emerald-500');
-                esunKnob.classList.replace('translate-x-0', 'translate-x-5');
-                esunBadge.textContent = '玉山自扣';
-                esunBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800';
-                esunSub.textContent = 'Unicard 3.5% / U Bear 3.0% / Pi 5%';
+                esunBtn.className = 'flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer select-none bg-emerald-50 border-emerald-300 text-emerald-900 hover:bg-emerald-100';
+                esunDot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
+                esunLabel.textContent = '玉山自扣：開 (3.5%)';
             } else {
-                esunBtn.classList.replace('bg-emerald-500', 'bg-slate-300');
-                esunKnob.classList.replace('translate-x-5', 'translate-x-0');
-                esunBadge.textContent = 'Richart 扣';
-                esunBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800';
-                esunSub.textContent = 'Unicard 2.8% / U Bear 2.5%';
+                esunBtn.className = 'flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer select-none bg-amber-50 border-amber-200 text-amber-900 hover:bg-amber-100';
+                esunDot.className = 'w-2 h-2 rounded-full bg-amber-500 shrink-0';
+                esunLabel.textContent = '玉山自扣：關 (Richart)';
             }
 
-            // 國泰 CUBE
-            const cubeBtn = document.getElementById('toggle-cube');
-            const cubeKnob = document.getElementById('knob-cube');
-            const cubeBadge = document.getElementById('cube-badge');
-            const cubeSub = document.getElementById('cube-sub');
-            cubeBtn.setAttribute('aria-checked', String(state.cubeLevel2));
+            // 國泰 CUBE 等級膠囊
+            const cubeBtn = document.getElementById('pill-cube');
+            const cubeDot = document.getElementById('dot-cube');
+            const cubeLabel = document.getElementById('label-cube');
+            cubeBtn.setAttribute('aria-pressed', String(state.cubeLevel2));
             if (state.cubeLevel2) {
-                cubeBtn.classList.replace('bg-slate-300', 'bg-emerald-500');
-                cubeKnob.classList.replace('translate-x-0', 'translate-x-5');
-                cubeBadge.textContent = 'Level 2';
-                cubeBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800';
-                cubeSub.textContent = '四大權益 3%（全支付固定2%）';
+                cubeBtn.className = 'flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer select-none bg-emerald-50 border-emerald-300 text-emerald-900 hover:bg-emerald-100';
+                cubeDot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
+                cubeLabel.textContent = '國泰 CUBE：L2 (3%)';
             } else {
-                cubeBtn.classList.replace('bg-emerald-500', 'bg-slate-300');
-                cubeKnob.classList.replace('translate-x-5', 'translate-x-0');
-                cubeBadge.textContent = 'Level 1';
-                cubeBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-700';
-                cubeSub.textContent = '四大權益 2%（全支付固定2%）';
+                cubeBtn.className = 'flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer select-none bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200';
+                cubeDot.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
+                cubeLabel.textContent = '國泰 CUBE：L1 (2%)';
             }
+        }
 
-            // 永豐 SPORT
-            const sportBtn = document.getElementById('toggle-sport');
-            const sportKnob = document.getElementById('knob-sport');
-            const sportBadge = document.getElementById('sport-badge');
-            const sportSub = document.getElementById('sport-sub');
-            sportBtn.setAttribute('aria-checked', String(state.sportMet));
-            if (state.sportMet) {
-                sportBtn.classList.replace('bg-slate-300', 'bg-emerald-500');
-                sportKnob.classList.replace('translate-x-0', 'translate-x-5');
-                sportBadge.textContent = '已達標';
-                sportBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800';
-                sportSub.textContent = '行動支付 5% / 4%（大咖App）';
+        function updateFullSummaryUI() {
+            const bar = document.getElementById('full-summary-bar');
+            const text = document.getElementById('full-summary-text');
+            const count = state.fullOffers.length;
+            if (count > 0) {
+                bar.classList.remove('hidden');
+                bar.classList.add('flex');
+                text.textContent = `${CURRENT_MONTH} 已標記滿額：${count} 張`;
             } else {
-                sportBtn.classList.replace('bg-emerald-500', 'bg-slate-300');
-                sportKnob.classList.replace('translate-x-5', 'translate-x-0');
-                sportBadge.textContent = '未達標';
-                sportBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800';
-                sportSub.textContent = '未達標僅 1% 回饋';
+                bar.classList.add('hidden');
+                bar.classList.remove('flex');
             }
         }
 
@@ -1665,7 +1660,7 @@
         }
 
         // =========================================================================
-        // 8. 渲染：搜尋結果與依回饋率排序
+        // 8. 渲染：搜尋結果與依回饋率排序（已滿額自動沉底）
         // =========================================================================
         function renderSearchResults() {
             const q = state.query.trim();
@@ -1676,12 +1671,17 @@
             const clearBtn = document.getElementById('clear-search-btn');
 
             clearBtn.classList.toggle('hidden', q.length === 0);
+            updateFullSummaryUI();
 
             // 1. 關鍵字比對：區分「主要通路命中 (primary)」與「優惠內容命中 (desc)」
             let matched = [];
             if (!qLower) {
-                matched = OFFERS_DATA.map((offer) => ({ offer, isPrimary: true }));
-                resultsTitle.textContent = '🏆 全部高回饋方案總覽（依回饋率由高到低）';
+                matched = OFFERS_DATA.map((offer) => ({
+                    offer,
+                    isPrimary: true,
+                    isFull: isOfferFull(offer.id)
+                }));
+                resultsTitle.textContent = '🏆 全部高回饋方案總覽';
             } else {
                 const tokens = qLower.split(/\s+/).filter(Boolean);
                 OFFERS_DATA.forEach((offer) => {
@@ -1694,22 +1694,30 @@
 
                     if (tokens.every((t) => fullHaystack.includes(t))) {
                         const isPrimary = tokens.every((t) => primaryHaystack.includes(t));
-                        matched.push({ offer, isPrimary });
+                        matched.push({
+                            offer,
+                            isPrimary,
+                            isFull: isOfferFull(offer.id)
+                        });
                     }
                 });
                 resultsTitle.textContent = `「${q}」推薦刷卡排序`;
             }
 
-            // 2. 前置條件快速過濾
+            // 2. 前置條件與已滿額快速過濾
+            if (state.hideFull) {
+                matched = matched.filter((m) => !m.isFull);
+            }
             if (state.onlyDirect) {
                 matched = matched.filter((m) => m.offer.reqType === 'direct');
             } else if (state.hideRegister) {
                 matched = matched.filter((m) => m.offer.reqType !== 'register');
             }
 
-            // 3. 排序：主要通路命中優先 > 有效回饋率由高到低 > 免登錄 > 需切換 > 需門檻 > 需登錄
+            // 3. 排序：未滿額優先 > 主要通路命中優先 > 有效回饋率由高到低 > 免登錄 > 需切換 > 需門檻 > 需登錄
             const reqPriority = { direct: 4, switch: 3, qualify: 2, register: 1 };
             matched.sort((a, b) => {
+                if (a.isFull !== b.isFull) return a.isFull ? 1 : -1;
                 if (a.isPrimary !== b.isPrimary) return a.isPrimary ? -1 : 1;
                 const rateDiff = getEffectiveRate(b.offer) - getEffectiveRate(a.offer);
                 if (rateDiff !== 0) return rateDiff;
@@ -1731,13 +1739,17 @@
                 return;
             }
 
-            resultsList.innerHTML = matched.map(({ offer, isPrimary }, idx) => {
+            let activeRank = 0;
+
+            resultsList.innerHTML = matched.map(({ offer, isPrimary, isFull }) => {
                 const rate = getEffectiveRate(offer);
-                const rank = idx + 1;
+                const rank = isFull ? null : ++activeRank;
                 const calc = calculateCashback(offer, state.amount);
                 const reqStyle = getReqStyles(offer.reqType);
 
-                const rankBadge = rank === 1
+                const rankBadge = isFull
+                    ? 'bg-slate-300 text-slate-600'
+                    : rank === 1
                     ? 'bg-indigo-600 text-white shadow-sm'
                     : rank === 2
                     ? 'bg-slate-800 text-white'
@@ -1746,7 +1758,7 @@
                     : 'bg-slate-200 text-slate-700';
 
                 let calcBlock = '';
-                if (calc) {
+                if (calc && !isFull) {
                     if (calc.isUsd) {
                         const netColor = calc.netReward >= 0 ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-rose-700 bg-rose-50 border-rose-200';
                         const sign = calc.netReward >= 0 ? '+' : '';
@@ -1777,33 +1789,45 @@
                     ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">特定場域/內容符合</span>`
                     : '';
 
+                const cardContainerCls = isFull
+                    ? 'bg-slate-100/80 rounded-2xl border border-dashed border-slate-300 p-4 sm:p-5 opacity-65 transition-all'
+                    : `bg-white rounded-2xl border ${reqStyle.cardBorder} p-4 sm:p-5 transition-all hover:shadow-md`;
+
+                const fullToggleBtn = isFull
+                    ? `<button type="button" data-toggle-full="${offer.id}" class="toggle-full-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-700 text-white hover:bg-slate-800 transition-colors cursor-pointer">⛔ 本月已滿（點此取消）</button>`
+                    : `<button type="button" data-toggle-full="${offer.id}" class="toggle-full-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-700 border border-slate-200 transition-colors cursor-pointer">標記本月已滿</button>`;
+
                 return `
-                    <article class="bg-white rounded-2xl border ${reqStyle.cardBorder} p-4 sm:p-5 transition-all hover:shadow-md">
+                    <article class="${cardContainerCls}">
                         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                             <div class="flex items-start gap-3 flex-1 min-w-0">
                                 <div class="w-8 h-8 rounded-xl ${rankBadge} flex items-center justify-center font-extrabold text-sm shrink-0 mt-0.5">
-                                    ${rank}
+                                    ${isFull ? '滿' : rank}
                                 </div>
                                 <div class="min-w-0 flex-1">
                                     <div class="flex flex-wrap items-center gap-1.5">
                                         <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">${offer.bank}</span>
-                                        <h3 class="text-sm sm:text-base font-bold text-slate-900">${offer.card}</h3>
-                                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${reqStyle.badge}">
-                                            ${offer.reqLabel}
-                                        </span>
+                                        <h3 class="text-sm sm:text-base font-bold ${isFull ? 'line-through text-slate-500' : 'text-slate-900'}">${offer.card}</h3>
+                                        ${isFull
+                                            ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-600 text-white">⛔ 本月額度已滿</span>`
+                                            : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${reqStyle.badge}">${offer.reqLabel}</span>`
+                                        }
                                         ${secondaryTag}
                                     </div>
 
                                     <!-- 醒目前置條件說明條 -->
-                                    <div class="mt-2 px-3 py-2 rounded-xl border text-xs leading-relaxed ${reqStyle.box}">
+                                    <div class="mt-2 px-3 py-2 rounded-xl border text-xs leading-relaxed ${isFull ? 'bg-white/70 border-slate-200 text-slate-500' : reqStyle.box}">
                                         <span class="font-bold">條件說明：</span>${offer.reqDetail}
                                     </div>
 
                                     <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">${offer.description}</p>
 
-                                    <div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
-                                        <span>📌 ${offer.capNote}</span>
-                                        <span>🏦 ${offer.account}</span>
+                                    <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                            <span>📌 ${offer.capNote}</span>
+                                            <span>🏦 ${offer.account}</span>
+                                        </div>
+                                        ${fullToggleBtn}
                                     </div>
 
                                     ${calcBlock}
@@ -1813,10 +1837,10 @@
                             <div class="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start border-t sm:border-t-0 border-slate-100 pt-2.5 sm:pt-0 shrink-0">
                                 <span class="text-[11px] font-medium text-slate-400 sm:hidden">有效回饋率</span>
                                 <div class="text-right">
-                                    <div class="text-2xl sm:text-3xl font-extrabold tracking-tight ${rank === 1 ? 'text-indigo-600' : 'text-slate-900'}">
+                                    <div class="text-2xl sm:text-3xl font-extrabold tracking-tight ${isFull ? 'text-slate-400 line-through' : (rank === 1 ? 'text-indigo-600' : 'text-slate-900')}">
                                         ${rate}<span class="text-base font-bold">%</span>
                                     </div>
-                                    <div class="hidden sm:block text-[11px] text-slate-400 font-medium">最高回饋</div>
+                                    <div class="hidden sm:block text-[11px] text-slate-400 font-medium">${isFull ? '本月已滿' : '最高回饋'}</div>
                                 </div>
                             </div>
                         </div>
@@ -1971,9 +1995,7 @@
             }
             try {
                 localStorage.setItem(STORAGE_KEY_NOTES, JSON.stringify(state.customNotes));
-            } catch (e) {
-                // 忽略私密瀏覽模式下的 localStorage 錯誤
-            }
+            } catch (e) {}
             closeNoteModal();
             renderOverview();
         }
@@ -1982,25 +2004,17 @@
         // 12. 事件綁定與初始化
         // =========================================================================
         function initEvents() {
-            // 四大即時開關
-            document.getElementById('toggle-dbs').addEventListener('click', () => {
-                state.dbsAuto = !state.dbsAuto;
-                updateTogglesUI();
-                renderSearchResults();
-            });
-            document.getElementById('toggle-esun').addEventListener('click', () => {
+            // 方案 B 雙膠囊切換（並寫入 localStorage）
+            document.getElementById('pill-esun').addEventListener('click', () => {
                 state.esunAuto = !state.esunAuto;
-                updateTogglesUI();
+                persistPrefs();
+                updatePillsUI();
                 renderSearchResults();
             });
-            document.getElementById('toggle-cube').addEventListener('click', () => {
+            document.getElementById('pill-cube').addEventListener('click', () => {
                 state.cubeLevel2 = !state.cubeLevel2;
-                updateTogglesUI();
-                renderSearchResults();
-            });
-            document.getElementById('toggle-sport').addEventListener('click', () => {
-                state.sportMet = !state.sportMet;
-                updateTogglesUI();
+                persistPrefs();
+                updatePillsUI();
                 renderSearchResults();
             });
 
@@ -2036,10 +2050,15 @@
                 renderSearchResults();
             });
 
-            // 前置條件快速過濾開關
+            // 前置條件與已滿額快速過濾開關
+            const hideFullCheckbox = document.getElementById('filter-hide-full');
             const hideRegCheckbox = document.getElementById('filter-hide-register');
             const onlyDirectCheckbox = document.getElementById('filter-only-direct');
 
+            hideFullCheckbox.addEventListener('change', (e) => {
+                state.hideFull = e.target.checked;
+                renderSearchResults();
+            });
             hideRegCheckbox.addEventListener('change', (e) => {
                 state.hideRegister = e.target.checked;
                 renderSearchResults();
@@ -2050,6 +2069,25 @@
                     state.hideRegister = true;
                     hideRegCheckbox.checked = true;
                 }
+                renderSearchResults();
+            });
+
+            // 本月額度已滿標記（事件委派）與一鍵重置
+            document.getElementById('results-list').addEventListener('click', (e) => {
+                const btn = e.target.closest('.toggle-full-btn');
+                if (!btn) return;
+                const offerId = btn.getAttribute('data-toggle-full');
+                if (state.fullOffers.includes(offerId)) {
+                    state.fullOffers = state.fullOffers.filter((id) => id !== offerId);
+                } else {
+                    state.fullOffers.push(offerId);
+                }
+                persistFullOffers();
+                renderSearchResults();
+            });
+            document.getElementById('reset-full-btn').addEventListener('click', () => {
+                state.fullOffers = [];
+                persistFullOffers();
                 renderSearchResults();
             });
 
@@ -2072,8 +2110,8 @@
                     document.querySelectorAll('.tab-btn').forEach((b) => {
                         const active = b.getAttribute('data-tab') === target;
                         b.className = active
-                            ? 'tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-indigo-600 text-indigo-600 bg-indigo-50/50 transition-colors'
-                            : 'tab-btn whitespace-nowrap px-4 py-2.5 text-sm font-medium rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition-colors';
+                            ? 'tab-btn whitespace-nowrap px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-indigo-600 text-indigo-600 bg-indigo-50/50 transition-colors'
+                            : 'tab-btn whitespace-nowrap px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition-colors';
                     });
                     document.querySelectorAll('.tab-panel').forEach((panel) => {
                         panel.classList.toggle('hidden', panel.id !== `tab-${target}`);
@@ -2115,7 +2153,7 @@
         window.addEventListener('DOMContentLoaded', () => {
             try {
                 initEvents();
-                updateTogglesUI();
+                updatePillsUI();
                 updateCurrencyUI();
                 renderQuickChips();
                 renderSearchResults();
