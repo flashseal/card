@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>我的信用卡優惠速查 v3.3</title>
+    <title>我的信用卡優惠速查 v3.4</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Noto Sans TC -->
@@ -48,9 +48,9 @@
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5">
                             <h1 class="text-base sm:text-xl font-bold text-slate-900 tracking-tight leading-tight truncate">我的信用卡優惠速查</h1>
-                            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white shrink-0">v3.3</span>
+                            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white shrink-0">v3.4</span>
                         </div>
-                        <p class="text-[11px] text-slate-500 truncate">16 家銀行 2026H2～2027H1 官方校對・星展自扣＆運動已預設達標</p>
+                        <p class="text-[11px] text-slate-500 truncate">16 家銀行 2026H2～2027H1 官方校對・含非 LINE Pay 週期水庫順位</p>
                     </div>
                 </div>
             </div>
@@ -82,6 +82,9 @@
             <nav class="flex gap-1 overflow-x-auto" aria-label="主要功能分頁">
                 <button data-tab="search" class="tab-btn whitespace-nowrap px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold rounded-t-xl border-b-2 border-indigo-600 text-indigo-600 bg-indigo-50/50 transition-colors">
                     🔍 優惠速查
+                </button>
+                <button data-tab="nonlinepay" class="tab-btn whitespace-nowrap px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition-colors">
+                    ⚡ 非LINE Pay順位
                 </button>
                 <button data-tab="overview" class="tab-btn whitespace-nowrap px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-t-xl border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition-colors">
                     💳 總覽 (16家)
@@ -199,6 +202,78 @@
             <div id="results-list" class="space-y-3"></div>
         </section>
 
+        <!-- ==================== Tab 4 (合併): 非 LINE Pay 最佳支付順位 ==================== -->
+        <section id="tab-nonlinepay" class="tab-panel hidden space-y-4 animate-fade-in">
+            <!-- 控制面板卡片 -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-sm sm:text-base font-bold text-slate-900">非 LINE Pay 最佳支付順位（全支付 / 街口 / 台灣 Pay）</h2>
+                        <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-500 mt-0.5">
+                            <span id="nlp-period-text">載入週期中...</span>
+                            <span>・已排除秒殺搶登活動</span>
+                        </div>
+                    </div>
+                    <button id="nlp-reset-btn" type="button" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-xs font-semibold transition-colors cursor-pointer">
+                        ↺ 重置滿額
+                    </button>
+                </div>
+
+                <!-- 四大支付子分頁 -->
+                <div class="grid grid-cols-4 gap-1.5" id="nlp-tab-bar">
+                    <button type="button" data-nlp-tab="all" class="nlp-tab-btn px-2 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer bg-slate-900 text-white border-slate-900">🔀 合併</button>
+                    <button type="button" data-nlp-tab="pxpay" class="nlp-tab-btn px-2 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer bg-white text-slate-700 border-slate-200 hover:bg-blue-50">🟦 全支付</button>
+                    <button type="button" data-nlp-tab="jkopay" class="nlp-tab-btn px-2 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer bg-white text-slate-700 border-slate-200 hover:bg-red-50">🟥 街口</button>
+                    <button type="button" data-nlp-tab="twpay" class="nlp-tab-btn px-2 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer bg-white text-slate-700 border-slate-200 hover:bg-orange-50">🟧 台灣Pay</button>
+                </div>
+
+                <!-- 搜尋框與隱藏已滿額 -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <input
+                        type="search"
+                        id="nlp-search-input"
+                        placeholder="搜尋銀行、卡片、超商、麥當勞..."
+                        class="flex-1 min-w-[160px] px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    />
+                    <label id="nlp-hide-full-chip" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 cursor-pointer select-none hover:bg-slate-50 transition-colors">
+                        <input type="checkbox" id="nlp-hide-full-toggle" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                        <span>🙈 隱藏已滿額</span>
+                    </label>
+                </div>
+
+                <!-- 水庫快速篩選膠囊 -->
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5" id="nlp-sub-filters">
+                    <button type="button" data-nlp-filter="all" class="nlp-pill whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold border transition-all cursor-pointer bg-slate-900 text-white border-slate-900">全部方案</button>
+                    <button type="button" data-nlp-filter="earlyWeek" class="nlp-pill whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold border transition-all cursor-pointer bg-white text-slate-600 border-slate-200 hover:bg-slate-100">🔥 週初先搶小水庫</button>
+                    <button type="button" data-nlp-filter="unlimited" class="nlp-pill whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold border transition-all cursor-pointer bg-white text-slate-600 border-slate-200 hover:bg-slate-100">♾️ 大額 / 無上限保底</button>
+                    <button type="button" data-nlp-filter="trackable" class="nlp-pill whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold border transition-all cursor-pointer bg-white text-slate-600 border-slate-200 hover:bg-slate-100">📌 有限量 / 須追蹤滿額</button>
+                </div>
+            </div>
+
+            <!-- 星期智慧提示橫幅 -->
+            <div id="nlp-day-banner" class="bg-blue-50 border border-blue-200 text-blue-900 rounded-2xl p-3.5 text-xs sm:text-sm leading-relaxed"></div>
+
+            <!-- 統計列 -->
+            <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+                <span id="nlp-count-info" class="font-medium"></span>
+                <span id="nlp-full-count-info" class="font-medium"></span>
+            </div>
+
+            <!-- 卡片清單 -->
+            <div id="nlp-card-list" class="space-y-3"></div>
+
+            <!-- 結帳防雷與快查備忘 -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 text-xs text-slate-600 space-y-2">
+                <h3 class="text-sm font-bold text-slate-900">結帳防雷與快查備忘</h3>
+                <ul class="list-disc pl-5 space-y-1.5 leading-relaxed">
+                    <li><strong class="text-slate-800">已主動排除秒殺搶登：</strong>例如遠東 Happy 台灣 Pay 5%（每月 9 日限 1,000 名）未列入，避免浪費時間。</li>
+                    <li><strong class="text-slate-800">全支付店外水庫快查：</strong>打開全支付 App → 右上角小鈴鐺 → 篩選「活動通知」，<strong class="text-slate-800">只看本週一之後</strong>有無該銀行額滿公告即可（上週的公告已過期）。</li>
+                    <li><strong class="text-slate-800">全聯店內活動查詢：</strong>若在全聯實體門市消費，請直接查 <a href="https://cardpoint.pxmartevent.com.tw/" target="_blank" rel="noopener noreferrer" class="text-indigo-600 underline font-semibold hover:text-indigo-800">全聯銀行贈點即時查詢專區</a>（店外週週全點皆排除全聯／大全聯）。</li>
+                    <li><strong class="text-slate-800">TWQR 僅收帳戶的攤商：</strong>台新 Pay 掃 TWQR 若不能選信用卡即無 3.8%，改用街口綁華南帳戶（10%）掃該 TWQR。</li>
+                </ul>
+            </div>
+        </section>
+
         <!-- ==================== Tab 2: 卡片總覽 (16家) ==================== -->
         <section id="tab-overview" class="tab-panel hidden space-y-4 animate-fade-in">
             <!-- 台新 × 新光 2027/01/01 合併公告橫幅 -->
@@ -287,7 +362,7 @@
     </div>
 
     <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 text-center text-xs text-slate-400">
-        個人信用卡優惠速查 v3.3（查證基準日 2026/12/10）・資格開關、本月已滿額（跨月自動歸零）與備註皆儲存在本機瀏覽器
+        個人信用卡優惠速查 v3.4（查證基準日 2026/12/14）・資格開關、週/月滿額（週一與月初自動歸零）與備註皆儲存在本機瀏覽器
     </footer>
 
     <script>
@@ -298,23 +373,39 @@
         const FOREIGN_FEE_RATE = 0.015; // 1.5% 海外交易手續費
         const STORAGE_KEY_NOTES = 'my_cc_custom_notes_v3';
         const STORAGE_KEY_PREFS = 'my_cc_prefs_v33';
-        const STORAGE_KEY_FULL = 'my_cc_full_offers_v33';
+        const STORAGE_KEY_FULL_MARKS = 'my_cc_full_marks_v34';
+        const LEGACY_FULL_KEY = 'my_cc_full_offers_v33';
 
-        function getCurrentMonthKey() {
-            const now = new Date();
-            const y = now.getFullYear();
-            const m = String(now.getMonth() + 1).padStart(2, '0');
-            return `${y}-${m}`;
+        function getWeekInfo(now = new Date()) {
+            const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const day = d.getDay(); // 0=日, 1=一 ... 6=六
+            const diffToMon = day === 0 ? -6 : 1 - day;
+            const mon = new Date(d);
+            mon.setDate(d.getDate() + diffToMon);
+            const sun = new Date(mon);
+            sun.setDate(mon.getDate() + 6);
+            const pad = (n) => String(n).padStart(2, '0');
+            const key = `W_${mon.getFullYear()}-${pad(mon.getMonth() + 1)}-${pad(mon.getDate())}`;
+            const label = `${mon.getMonth() + 1}/${mon.getDate()}(一)~${sun.getMonth() + 1}/${sun.getDate()}(日)`;
+            return { key, label, dayOfWeek: day };
         }
 
-        const CURRENT_MONTH = getCurrentMonthKey();
+        function getMonthInfo(now = new Date()) {
+            const pad = (n) => String(n).padStart(2, '0');
+            const ym = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
+            return { key: `M_${ym}`, label: ym };
+        }
+
+        const WEEK = getWeekInfo();
+        const MONTH = getMonthInfo();
+        const CURRENT_MONTH = MONTH.label;
 
         const state = {
             dbsAuto: true,        // 已確認完成，預設永久開啟
             sportMet: true,       // 預設永久達標
             esunAuto: false,      // 玉山臺幣自扣（記憶於 localStorage）
             cubeLevel2: false,    // 國泰 CUBE Level 2（記憶於 localStorage）
-            fullOffers: [],       // 本月額度已滿的 offer.id 陣列（跨月自動歸零）
+            fullMarks: {},        // { [offerId]: WEEK.key | MONTH.key } 週一/月初自動歸零
             currency: 'TWD',      // 'TWD' | 'USD'
             query: '',
             amount: '',
@@ -325,10 +416,16 @@
             overviewFilter: 'all',
             overviewSearch: '',
             customNotes: {},
-            editingBankId: null
+            editingBankId: null,
+            // 非 LINE Pay 分頁狀態
+            nlpTab: 'all',
+            nlpSubFilter: 'all',
+            nlpHideFull: false,
+            nlpSearch: '',
+            nlpResetArmed: false
         };
 
-        // 載入 localStorage 資料
+        // 載入 localStorage 資料（自動清理跨週/跨月過期標記）
         try {
             const savedNotes = localStorage.getItem(STORAGE_KEY_NOTES);
             if (savedNotes) state.customNotes = JSON.parse(savedNotes);
@@ -340,16 +437,27 @@
                 if (typeof parsed.cubeLevel2 === 'boolean') state.cubeLevel2 = parsed.cubeLevel2;
             }
 
-            const savedFull = localStorage.getItem(STORAGE_KEY_FULL);
-            if (savedFull) {
-                const parsedFull = JSON.parse(savedFull);
-                if (parsedFull && parsedFull.month === CURRENT_MONTH && Array.isArray(parsedFull.ids)) {
-                    state.fullOffers = parsedFull.ids;
-                } else {
-                    // 跨月自動歸零
-                    localStorage.setItem(STORAGE_KEY_FULL, JSON.stringify({ month: CURRENT_MONTH, ids: [] }));
+            const cleaned = {};
+            const savedMarks = localStorage.getItem(STORAGE_KEY_FULL_MARKS);
+            if (savedMarks) {
+                const raw = JSON.parse(savedMarks);
+                for (const [id, periodKey] of Object.entries(raw || {})) {
+                    if (periodKey === WEEK.key || periodKey === MONTH.key) {
+                        cleaned[id] = periodKey;
+                    }
+                }
+            } else {
+                // 相容遷移 v3.3 舊的本月已滿紀錄
+                const legacy = localStorage.getItem(LEGACY_FULL_KEY);
+                if (legacy) {
+                    const parsedLegacy = JSON.parse(legacy);
+                    if (parsedLegacy && parsedLegacy.month === CURRENT_MONTH && Array.isArray(parsedLegacy.ids)) {
+                        parsedLegacy.ids.forEach((id) => { cleaned[id] = MONTH.key; });
+                    }
                 }
             }
+            state.fullMarks = cleaned;
+            localStorage.setItem(STORAGE_KEY_FULL_MARKS, JSON.stringify(cleaned));
         } catch (e) {
             // 忽略私密瀏覽模式下的 localStorage 錯誤
         }
@@ -363,12 +471,9 @@
             } catch (e) {}
         }
 
-        function persistFullOffers() {
+        function persistFullMarks() {
             try {
-                localStorage.setItem(STORAGE_KEY_FULL, JSON.stringify({
-                    month: CURRENT_MONTH,
-                    ids: state.fullOffers
-                }));
+                localStorage.setItem(STORAGE_KEY_FULL_MARKS, JSON.stringify(state.fullMarks));
             } catch (e) {}
         }
 
@@ -1134,6 +1239,20 @@
 
             // --- 華南銀行 ---
             {
+                id: 'jko_huanan_acct',
+                bank: '華南銀行',
+                card: '華南台幣帳戶（含 SnY・街口支付）',
+                getRate: () => 10,
+                cap: 2000,
+                capNote: '街口綁華南帳戶 10%（單筆 $300 封頂 / 每月 $2,000 封頂）',
+                reqType: 'register',
+                reqLabel: '⚠️ 需每月 1 日街口 App 登記',
+                reqDetail: '每月 1 日 00:00 於街口 App 登記（不限人數，月總預算 150 萬先刷先贏），連繳費與僅收帳戶的 TWQR 攤商都適用（至 2026/12/31）。',
+                account: '華南台幣帳戶（即時扣款）',
+                description: '街口支付綁定華南台幣帳戶筆筆 10% 街口幣（單筆上限 30 幣、月上限 200 幣）。',
+                keywords: ['街口', '街口支付', 'twqr', '行動支付', '繳費', '華南', 'sny']
+            },
+            {
                 id: 'huanan-pxpayplus',
                 bank: '華南銀行',
                 card: '華南全卡（全支付活動）',
@@ -1220,6 +1339,304 @@
                 account: 'Richart（26號繳）',
                 description: '國內一般消費 1.2% 現金回饋無上限。',
                 keywords: ['一般消費', '無腦刷', '元大', '鑽金']
+            }
+        ];
+
+        // =========================================================================
+        // 3B. 非 LINE Pay 最佳支付順位資料庫（全支付 8 家週水庫 + 街口 + 台灣 Pay）
+        // =========================================================================
+        const NON_LINEPAY_OFFERS = [
+            {
+                id: 'jko_huanan_acct',
+                pays: ['jkopay'],
+                bank: '華南銀行',
+                title: '華南台幣帳戶（含 SnY）',
+                getRateDisplay: () => '10%',
+                rateSub: '街口幣',
+                getSortRate: () => 10.0,
+                getBreakdown: () => '街口綁華南帳戶筆筆 10% 街口幣（連繳費也有）',
+                cap: '單筆 $300 封頂（上限 30）／每月 $2,000 封頂（上限 200）',
+                condition: '每月 1 日 00:00 街口 App 登記（不限登記人數，每月總預算 150 萬先刷先贏）',
+                poolText: '🟡 月預算 150 萬',
+                poolClass: 'bg-amber-100 text-amber-900',
+                limitType: 'monthly',
+                deadline: '2026/12/31',
+                warn: '須先於街口 App 完成當月登記；150 萬總預算用罄即止，小額 $300 內優先刷。',
+                getFallback: () => '',
+                tags: ['trackable'],
+                keywords: '街口 華南 SnY 帳戶 繳費 小額 TWQR 攤商'
+            },
+            {
+                id: 'px_esun_unicard',
+                pays: ['pxpay'],
+                bank: '玉山銀行',
+                title: '玉山 Unicard（全支付週加碼）',
+                getRateDisplay: (s) => s.esunAuto ? '6%~7.5%' : '5.3%~6.8%',
+                rateSub: 'e point + 全點',
+                getSortRate: (s) => s.esunAuto ? 7.5 : 6.8,
+                getBreakdown: (s) => s.esunAuto
+                    ? '卡片 3%~4.5% e point（已設玉山自扣）＋ 全支付加碼 3% 全點'
+                    : '卡片 2.3%~3.8% e point（目前 Richart 扣款少 0.7%）＋ 全支付加碼 3% 全點',
+                cap: '加碼每週刷 $1,000 封頂（上限 30 全點）',
+                condition: '免登錄，每週一重置（每週總限量 80,000 全點）',
+                poolText: '🟢 大水庫 8萬點/週',
+                poolClass: 'bg-emerald-100 text-emerald-800',
+                limitType: 'weekly',
+                deadline: '2027/01/03',
+                warn: '排除全聯／大全聯、繳費儲值；與 U Bear 共用每帳號每週 30 全點上限。',
+                getFallback: (s) => s.esunAuto
+                    ? '本週 3% 全點滿額後，仍有 Unicard 3%~4.5% e point 保底。'
+                    : '本週 3% 全點滿額後，仍有 Unicard 2.3%~3.8% e point 保底。',
+                tags: ['trackable'],
+                keywords: '全支付 玉山 Unicard 簡單選 任意選 UP選'
+            },
+            {
+                id: 'px_cathay_cube',
+                pays: ['pxpay'],
+                bank: '國泰世華',
+                title: '國泰 CUBE 卡（切「全支付」權益）',
+                getRateDisplay: () => '7%',
+                rateSub: '小樹點 + 全點',
+                getSortRate: () => 7.0,
+                getBreakdown: () => '卡片 2% 小樹點 ＋ 全支付加碼 5% 全點',
+                cap: '加碼每週刷 $600 封頂（上限 30 全點）',
+                condition: '免登錄，每週一重置（每週總限量 100,000 全點）',
+                poolText: '🟢 大水庫 10萬點/週',
+                poolClass: 'bg-emerald-100 text-emerald-800',
+                limitType: 'weekly',
+                deadline: '2026/12/30',
+                warn: '消費當日須切換 CUBE「全支付」權益；排除全聯／大全聯。',
+                getFallback: () => '本週 5% 全點滿額後，仍有 CUBE 2% 小樹點無上限保底。',
+                tags: ['trackable'],
+                keywords: '全支付 國泰 世華 CUBE 小樹點'
+            },
+            {
+                id: 'px_scsb_minions',
+                pays: ['pxpay'],
+                bank: '上海商銀',
+                title: '上海小小兵回饋卡',
+                getRateDisplay: () => '6.234%',
+                rateSub: '現金 + 全點',
+                getSortRate: () => 6.234,
+                getBreakdown: () => '卡片國內 1.234% ＋ 全支付加碼 5% 全點',
+                cap: '加碼每週刷 $600 封頂（上限 30 全點）',
+                condition: '免登錄，每週一重置（每週總限量僅 8,000 全點）',
+                poolText: '🔴 極小水庫 8千點/週',
+                poolClass: 'bg-rose-100 text-rose-800',
+                limitType: 'weekly',
+                deadline: '2027/01/03',
+                warn: '每週總水庫僅 8,000 點極快額滿，建議週一優先清掉 $600；排除全聯／大全聯。',
+                getFallback: () => '本週 5% 滿額後僅剩 1.234%，請改刷其他張。',
+                tags: ['earlyWeek', 'trackable'],
+                keywords: '全支付 上海 小小兵 回饋卡'
+            },
+            {
+                id: 'px_yuanta',
+                pays: ['pxpay'],
+                bank: '元大銀行',
+                title: '元大 一番卡 / 鑽金地鼠 JCB',
+                getRateDisplay: () => '6%~6.2%',
+                rateSub: '基本 + 全點',
+                getSortRate: () => 6.2,
+                getBreakdown: () => '卡片約 1%~1.2% ＋ 全支付加碼 5% 全點',
+                cap: '加碼每週刷 $600 封頂（上限 30 全點）',
+                condition: '免登錄，每週一重置（每週總限量 25,000 全點）',
+                poolText: '🟡 中水庫 2.5萬點/週',
+                poolClass: 'bg-amber-100 text-amber-900',
+                limitType: 'weekly',
+                deadline: '2027/01/03',
+                warn: '建議週一～週二先刷滿 $600；排除全聯／大全聯。',
+                getFallback: () => '本週 5% 滿額後僅剩約 1%~1.2%。',
+                tags: ['earlyWeek', 'trackable'],
+                keywords: '全支付 元大 一番 鑽金 地鼠 JCB'
+            },
+            {
+                id: 'px_dbs',
+                pays: ['pxpay'],
+                bank: '星展銀行',
+                title: '星展 eco 極簡卡 / 傳說對決卡',
+                getRateDisplay: () => '6%',
+                rateSub: '基本 + 全點',
+                getSortRate: () => 6.0,
+                getBreakdown: () => '卡片國內 1% ＋ 全支付加碼 5% 全點',
+                cap: '加碼每週刷 $400 封頂（上限 20 全點）',
+                condition: '免登錄，每週一重置（每週總限量 20,000 全點）',
+                poolText: '🟡 中水庫 2萬點/週',
+                poolClass: 'bg-amber-100 text-amber-900',
+                limitType: 'weekly',
+                deadline: '2027/01/03',
+                warn: '單帳號每週上限為 20 全點（刷 $400 即封頂），建議週初先刷；排除全聯／大全聯。',
+                getFallback: () => '本週 5% 滿額後僅剩 1%。',
+                tags: ['earlyWeek', 'trackable'],
+                keywords: '全支付 星展 DBS eco 極簡 傳說對決'
+            },
+            {
+                id: 'px_esun_ubear',
+                pays: ['pxpay'],
+                bank: '玉山銀行',
+                title: '玉山 U Bear 卡（全支付週加碼）',
+                getRateDisplay: (s) => s.esunAuto ? '6%' : '5.5%',
+                rateSub: '網購 + 全點3%',
+                getSortRate: (s) => s.esunAuto ? 5.95 : 5.5,
+                getBreakdown: (s) => s.esunAuto
+                    ? '卡片網購 3%（每期 $7,500 封頂）＋ 全支付加碼 3% 全點'
+                    : '卡片網購 2.5%（無玉山自扣少 0.5%）＋ 全支付加碼 3% 全點',
+                cap: '加碼每週刷 $1,000 封頂（上限 30 全點，與 Unicard 共用）',
+                condition: '免登錄，每週一重置（每週總限量 80,000 全點）；滿額 3% 須玉山自扣',
+                poolText: '🟢 大水庫 8萬點/週',
+                poolClass: 'bg-emerald-100 text-emerald-800',
+                limitType: 'weekly',
+                deadline: '2027/01/03',
+                warn: '與玉山 Unicard 共用每帳號每週 30 全點；排除全聯／大全聯。',
+                getFallback: (s) => s.esunAuto
+                    ? '本週 3% 全點滿額後，每期 $7,500 內仍有 3% 保底。'
+                    : '本週 3% 全點滿額後，每期 $7,500 內仍有 2.5% 保底。',
+                tags: ['trackable'],
+                keywords: '全支付 玉山 ubear U Bear 黑熊'
+            },
+            {
+                id: 'px_ubot',
+                pays: ['pxpay'],
+                bank: '聯邦銀行',
+                title: '聯邦 賴點卡 / 吉鶴卡',
+                getRateDisplay: () => '4.3%',
+                rateSub: '基本 + 全點',
+                getSortRate: () => 4.3,
+                getBreakdown: () => '卡片約 1.3% ＋ 全支付加碼 3% 全點',
+                cap: '加碼每週刷 $667 封頂（上限 20 全點）',
+                condition: '免登錄，每週一重置（每週總限量 45,000 全點）',
+                poolText: '🟢 中上水庫 4.5萬點/週',
+                poolClass: 'bg-emerald-100 text-emerald-800',
+                limitType: 'weekly',
+                deadline: '2027/01/03',
+                warn: '排除全聯／大全聯；5% 銀行刷完後可接力使用。',
+                getFallback: () => '本週 3% 滿額後僅剩約 1.3%。',
+                tags: ['trackable'],
+                keywords: '全支付 聯邦 賴點 吉鶴'
+            },
+            {
+                id: 'px_huanan',
+                pays: ['pxpay'],
+                bank: '華南銀行',
+                title: '華南 SnY / 紅卡 / i 網購',
+                getRateDisplay: () => '週加碼',
+                rateSub: '最高 30 全點/週',
+                getSortRate: () => 4.0,
+                getBreakdown: () => '全支付指定全點加碼 ＋ 卡片原回饋（依卡別門檻）',
+                cap: '每週上限 30 全點',
+                condition: '免登錄，每週一重置（每週總限量 10,000 全點）',
+                poolText: '🔴 較小水庫 1萬點/週',
+                poolClass: 'bg-rose-100 text-rose-800',
+                limitType: 'weekly',
+                deadline: '2026/12/31',
+                warn: '水庫僅 1 萬點，建議週初使用；排除全聯／大全聯。',
+                getFallback: () => '',
+                tags: ['earlyWeek', 'trackable'],
+                keywords: '全支付 華南 SnY 紅卡 i網購'
+            },
+            {
+                id: 'tw_taishin_pay',
+                pays: ['twpay'],
+                bank: '台新銀行',
+                title: '台新 Pay 切「Pay 著刷」（太陽 / @GoGo）',
+                getRateDisplay: () => '3.8%',
+                rateSub: '無上限',
+                getSortRate: () => 3.8,
+                getBreakdown: () => 'Richart Life 內台新 Pay 掃全台 TWQR／台灣 Pay 3.8% 台新 Point',
+                cap: '回饋無上限（大額掃 TWQR 首選）',
+                condition: '免登錄、免搶名額；切「Pay 著刷」權益即可',
+                poolText: '♾️ 免搶・無上限',
+                poolClass: 'bg-violet-100 text-violet-800',
+                limitType: 'none',
+                deadline: '2027/12/31',
+                warn: '須用 Richart Life 裡的台新 Pay 掃碼；店家 TWQR 須收信用卡（只收帳戶無回饋）；排除繳費繳稅。',
+                getFallback: () => '',
+                tags: ['unlimited'],
+                keywords: '台灣pay TWQR 台新pay 太陽 agogo 7-11 全家 新光三越 康是美 IKEA NET 麥當勞 美廉社 燦坤 全國電子 SOGO 誠品 大樹藥局 超商 無上限'
+            },
+            {
+                id: 'multi_esun_unicard_base',
+                pays: ['pxpay', 'jkopay'],
+                bank: '玉山銀行',
+                title: '玉山 Unicard（大額／加碼滿後無腦主力）',
+                getRateDisplay: (s) => s.esunAuto ? '3%~4.5%' : '2.3%~3.8%',
+                rateSub: 'e point',
+                getSortRate: (s) => s.esunAuto ? 3.75 : 3.05,
+                getBreakdown: (s) => s.esunAuto
+                    ? '簡單選 3% ／ 任意選 3.5% ／ UP 選 4.5%（無須看全支付每週水庫）'
+                    : '簡單選 2.3% ／ 任意選 2.8% ／ UP 選 3.8%（目前無玉山自扣少 0.7%）',
+                cap: '簡單／任意選月刷約 4~5 萬；UP 選月刷約 14.2 萬',
+                condition: '免登錄、免搶名額；任意選須在玉山 Wallet 勾選全支付／街口',
+                poolText: '♾️ 免搶・大額主力',
+                poolClass: 'bg-violet-100 text-violet-800',
+                limitType: 'none',
+                deadline: '2026/12/31',
+                warn: '全支付每週限量都滿、或單筆超過 $1,000 不想拆刷時，直接無腦刷這張。',
+                getFallback: () => '',
+                tags: ['unlimited'],
+                keywords: '全支付 街口 玉山 Unicard 簡單選 任意選 UP選 大額 保底'
+            },
+            {
+                id: 'jko_ubear_sk',
+                pays: ['jkopay'],
+                bank: '玉山 / 新光',
+                title: '玉山 U Bear / 新光寰宇（街口保底）',
+                getRateDisplay: (s) => s.esunAuto ? '3%' : '2.5%~3%',
+                rateSub: '現金回饋',
+                getSortRate: (s) => s.esunAuto ? 3.0 : 2.8,
+                getBreakdown: (s) => s.esunAuto
+                    ? '街口支付基本網購／行動支付 3% 回饋'
+                    : '新光寰宇 3%（2027/1/1 併台新）；玉山 U Bear 目前無自扣為 2.5%',
+                cap: 'U Bear 期刷 $7,500 封頂；新光寰宇月刷 $10,000 封頂',
+                condition: '免登錄、免搶名額；皆須電子帳單＋自家帳戶自扣拿滿 3%',
+                poolText: '⚪ 免搶・定額追蹤',
+                poolClass: 'bg-slate-200 text-slate-700',
+                limitType: 'monthly',
+                deadline: '2026/12/31',
+                warn: 'U Bear 排除 7-11／全家街口，且逐筆無條件捨去（單筆未滿 $50 無 2% 加碼）。',
+                getFallback: () => '',
+                tags: ['trackable'],
+                keywords: '街口 玉山 ubear 新光 寰宇 3%'
+            },
+            {
+                id: 'px_taishin',
+                pays: ['pxpay'],
+                bank: '台新銀行',
+                title: '台新 太陽 / @GoGo 卡（全支付保底接力）',
+                getRateDisplay: () => '2.3%~3%',
+                rateSub: '基本 + 全點2%',
+                getSortRate: () => 2.8,
+                getBreakdown: () => '卡片約 0.3%~1% ＋ 全支付指定實體加碼 2% 全點',
+                cap: '加碼每週刷 $1,500 封頂（上限 30 全點）',
+                condition: '免登錄，每週一重置（每週總限量 100,000 全點）',
+                poolText: '🟢 大水庫 10萬點/週',
+                poolClass: 'bg-emerald-100 text-emerald-800',
+                limitType: 'weekly',
+                deadline: '2027/01/03',
+                warn: '排除全聯／大全聯；前面 5%/3% 銀行與玉山都刷滿再用這張接力。',
+                getFallback: () => '',
+                tags: ['trackable'],
+                keywords: '全支付 台新 太陽 agogo 接力'
+            },
+            {
+                id: 'multi_first_ileo',
+                pays: ['jkopay', 'twpay'],
+                bank: '第一銀行',
+                title: '第一 iLEO 卡（街口 / 台灣 Pay 備用）',
+                getRateDisplay: () => '2%~3%',
+                rateSub: '滿千 3%',
+                getSortRate: () => 2.5,
+                getBreakdown: () => '基本 0.5% ＋ 行動支付加碼 1.5% ＋ 單筆滿 $1,000 再加 1%',
+                cap: '1.5% 月刷 $33,333 封頂；滿千 1% 月刷 $20,000 封頂',
+                condition: '免登錄、免搶名額；須一銀帳戶自扣＋電子帳單（你已符合）',
+                poolText: '⚪ 免搶・免登錄',
+                poolClass: 'bg-slate-200 text-slate-700',
+                limitType: 'monthly',
+                deadline: '2026/12/31',
+                warn: '單筆須滿 $1,000 才有 3%；若店家收 TWQR 信用卡，優先用台新 Pay 3.8% 無上限。',
+                getFallback: () => '',
+                tags: ['trackable'],
+                keywords: '街口 台灣pay TWQR 第一 一銀 iLEO 滿千'
             }
         ];
 
@@ -1504,8 +1921,23 @@
             return offer.getRate(state);
         }
 
-        function isOfferFull(offerId) {
-            return state.fullOffers.includes(offerId);
+        function isOfferFull(offerId, limitType = 'monthly') {
+            if (limitType === 'none') return false;
+            const expectedKey = limitType === 'weekly' ? WEEK.key : MONTH.key;
+            return state.fullMarks[offerId] === expectedKey;
+        }
+
+        function toggleFullMark(offerId, limitType = 'monthly') {
+            if (limitType === 'none') return;
+            const expectedKey = limitType === 'weekly' ? WEEK.key : MONTH.key;
+            if (state.fullMarks[offerId] === expectedKey) {
+                delete state.fullMarks[offerId];
+            } else {
+                state.fullMarks[offerId] = expectedKey;
+            }
+            persistFullMarks();
+            renderSearchResults();
+            renderNonLinePay();
         }
 
         function calculateCashback(offer, rawAmount) {
@@ -1595,7 +2027,7 @@
         function updateFullSummaryUI() {
             const bar = document.getElementById('full-summary-bar');
             const text = document.getElementById('full-summary-text');
-            const count = state.fullOffers.length;
+            const count = OFFERS_DATA.filter((o) => isOfferFull(o.id, 'monthly')).length;
             if (count > 0) {
                 bar.classList.remove('hidden');
                 bar.classList.add('flex');
@@ -1679,7 +2111,7 @@
                 matched = OFFERS_DATA.map((offer) => ({
                     offer,
                     isPrimary: true,
-                    isFull: isOfferFull(offer.id)
+                    isFull: isOfferFull(offer.id, 'monthly')
                 }));
                 resultsTitle.textContent = '🏆 全部高回饋方案總覽';
             } else {
@@ -1697,7 +2129,7 @@
                         matched.push({
                             offer,
                             isPrimary,
-                            isFull: isOfferFull(offer.id)
+                            isFull: isOfferFull(offer.id, 'monthly')
                         });
                     }
                 });
@@ -1843,6 +2275,125 @@
                                     <div class="hidden sm:block text-[11px] text-slate-400 font-medium">${isFull ? '本月已滿' : '最高回饋'}</div>
                                 </div>
                             </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 8B. 渲染：非 LINE Pay 最佳支付順位 (Tab 4)
+        // =========================================================================
+        function renderNonLinePayDayBanner() {
+            const days = ['日', '一', '二', '三', '四', '五', '六'];
+            const d = WEEK.dayOfWeek;
+            const el = document.getElementById('nlp-day-banner');
+            if (!el) return;
+            if (d === 1 || d === 2) {
+                el.innerHTML = `<div><strong>📅 今天是週${days[d]}（全支付水庫剛重置）</strong><br>建議優先清小水庫 5%：<strong>上海($600) → 星展($400) → 元大($600)</strong>，小額 $300 內街口先刷華南帳戶 10%。</div>`;
+            } else {
+                el.innerHTML = `<div><strong>📅 今天是週${days[d]}（週中～週末節奏）</strong><br>小水庫容易額滿，不想翻通知可直接刷<strong>國泰 CUBE (10萬點) / 玉山 Unicard (8萬點)</strong>，或掃 TWQR 用<strong>台新 Pay 3.8% 無上限</strong>。</div>`;
+            }
+        }
+
+        function renderNonLinePay() {
+            const periodEl = document.getElementById('nlp-period-text');
+            if (!periodEl) return;
+            periodEl.textContent = `本週：${WEEK.label} ｜ 本月：${MONTH.label}`;
+
+            const q = state.nlpSearch.trim().toLowerCase();
+
+            let filtered = NON_LINEPAY_OFFERS.filter((o) => {
+                if (state.nlpTab !== 'all' && !o.pays.includes(state.nlpTab)) return false;
+                if (state.nlpSubFilter !== 'all' && !o.tags.includes(state.nlpSubFilter)) return false;
+                if (state.nlpHideFull && isOfferFull(o.id, o.limitType)) return false;
+                if (q) {
+                    const hay = `${o.bank} ${o.title} ${o.getBreakdown(state)} ${o.cap} ${o.warn} ${o.keywords}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            // 排序：未滿額優先，再依有效回饋率高到低
+            filtered.sort((a, b) => {
+                const fa = isOfferFull(a.id, a.limitType) ? 1 : 0;
+                const fb = isOfferFull(b.id, b.limitType) ? 1 : 0;
+                if (fa !== fb) return fa - fb;
+                return b.getSortRate(state) - a.getSortRate(state);
+            });
+
+            const totalInTab = NON_LINEPAY_OFFERS.filter((o) => state.nlpTab === 'all' || o.pays.includes(state.nlpTab));
+            const fullInTab = totalInTab.filter((o) => isOfferFull(o.id, o.limitType)).length;
+
+            document.getElementById('nlp-count-info').textContent = `顯示 ${filtered.length} 個方案`;
+            document.getElementById('nlp-full-count-info').textContent = fullInTab > 0 ? `已標記滿額：${fullInTab} 項（自動沉底）` : '目前無滿額標記';
+
+            const listEl = document.getElementById('nlp-card-list');
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
+                        目前篩選條件下沒有符合的卡片方案。<br>可取消「隱藏已滿額」或清除搜尋關鍵字。
+                    </div>
+                `;
+                return;
+            }
+
+            const payBadgeHtml = (pay) => {
+                if (pay === 'pxpay') return '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-100 text-blue-800">全支付</span>';
+                if (pay === 'jkopay') return '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-red-100 text-red-700">街口支付</span>';
+                if (pay === 'twpay') return '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-orange-100 text-orange-800">台灣 Pay / TWQR</span>';
+                return '';
+            };
+
+            const borderAccent = (pays, full) => {
+                if (full) return 'border-l-slate-400';
+                if (pays.length > 1) return 'border-l-violet-600';
+                if (pays[0] === 'pxpay') return 'border-l-blue-600';
+                if (pays[0] === 'jkopay') return 'border-l-red-600';
+                if (pays[0] === 'twpay') return 'border-l-orange-500';
+                return 'border-l-indigo-600';
+            };
+
+            listEl.innerHTML = filtered.map((o) => {
+                const full = isOfferFull(o.id, o.limitType);
+                const periodWord = o.limitType === 'weekly' ? '本週' : '本月';
+                const resetHint = o.limitType === 'weekly' ? '週一歸零' : '月初歸零';
+                const fallbackText = o.getFallback(state);
+
+                const actionBtn = o.limitType === 'none'
+                    ? '<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-violet-50 text-violet-700">♾️ 免追蹤額滿</span>'
+                    : `<button type="button" data-nlp-toggle="${o.id}" data-nlp-limit="${o.limitType}" class="nlp-toggle-full-btn px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${full ? 'bg-slate-600 text-white border-slate-600 hover:bg-slate-700' : 'bg-white text-slate-700 border-slate-300 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200'}">
+                        ${full ? `✅ ${periodWord}已滿（點擊復原）` : `⬜ 標記${periodWord}已滿`}
+                       </button>`;
+
+                return `
+                    <article class="rounded-2xl border border-l-4 ${borderAccent(o.pays, full)} p-4 transition-all ${full ? 'bg-slate-100/80 border-slate-300 opacity-65' : 'bg-white border-slate-200 shadow-sm hover:shadow-md'}">
+                        <div class="flex items-start justify-between gap-3 mb-2">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                                    ${o.pays.map(payBadgeHtml).join('')}
+                                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${o.poolClass}">${o.poolText}</span>
+                                </div>
+                                <h3 class="text-sm sm:text-base font-extrabold ${full ? 'line-through text-slate-500' : 'text-slate-900'}">${o.title}</h3>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <div class="text-xl sm:text-2xl font-black leading-tight ${full ? 'line-through text-slate-400' : 'text-rose-600'}">${o.getRateDisplay(state)}</div>
+                                <div class="text-[11px] text-slate-500 font-medium">${o.rateSub}</div>
+                            </div>
+                        </div>
+
+                        <div class="text-xs sm:text-sm text-slate-700 space-y-1 mb-2.5 leading-relaxed">
+                            <div><strong class="text-slate-900">回饋拆解：</strong>${o.getBreakdown(state)}</div>
+                            <div><strong class="text-slate-900">封頂額度：</strong>${o.cap}</div>
+                            <div><strong class="text-slate-900">條件機制：</strong>${o.condition}</div>
+                        </div>
+
+                        ${full && fallbackText ? `<div class="mb-2.5 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">💡 滿額保底提示：${fallbackText}</div>` : ''}
+                        ${o.warn ? `<div class="mb-2.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">⚠️ ${o.warn}</div>` : ''}
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-dashed border-slate-200">
+                            <span class="text-[11px] text-slate-500">截止：${o.deadline}${o.limitType !== 'none' ? `・${resetHint}` : ''}</span>
+                            ${actionBtn}
                         </div>
                     </article>
                 `;
@@ -2010,6 +2561,14 @@
                 persistPrefs();
                 updatePillsUI();
                 renderSearchResults();
+                renderNonLinePay();
+            });
+            document.getElementById('pill-cube').addEventListener('click', () => {
+                state.cubeLevel2 = !state.cubeLevel2;
+                persistPrefs();
+                updatePillsUI();
+                renderSearchResults();
+                renderNonLinePay();
             });
             document.getElementById('pill-cube').addEventListener('click', () => {
                 state.cubeLevel2 = !state.cubeLevel2;
@@ -2077,13 +2636,94 @@
                 const btn = e.target.closest('.toggle-full-btn');
                 if (!btn) return;
                 const offerId = btn.getAttribute('data-toggle-full');
-                if (state.fullOffers.includes(offerId)) {
-                    state.fullOffers = state.fullOffers.filter((id) => id !== offerId);
-                } else {
-                    state.fullOffers.push(offerId);
-                }
-                persistFullOffers();
+                toggleFullMark(offerId, 'monthly');
+            });
+            document.getElementById('reset-full-btn').addEventListener('click', () => {
+                OFFERS_DATA.forEach((o) => { delete state.fullMarks[o.id]; });
+                persistFullMarks();
                 renderSearchResults();
+                renderNonLinePay();
+            });
+
+            // 非 LINE Pay 分頁事件綁定
+            document.getElementById('nlp-tab-bar').addEventListener('click', (e) => {
+                const btn = e.target.closest('.nlp-tab-btn');
+                if (!btn) return;
+                state.nlpTab = btn.getAttribute('data-nlp-tab');
+                const activeStyles = {
+                    all: 'bg-slate-900 text-white border-slate-900',
+                    pxpay: 'bg-blue-600 text-white border-blue-600',
+                    jkopay: 'bg-red-600 text-white border-red-600',
+                    twpay: 'bg-orange-500 text-white border-orange-500'
+                };
+                document.querySelectorAll('.nlp-tab-btn').forEach((b) => {
+                    const key = b.getAttribute('data-nlp-tab');
+                    b.className = `nlp-tab-btn px-2 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                        key === state.nlpTab ? activeStyles[key] : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                    }`;
+                });
+                renderNonLinePay();
+            });
+
+            document.getElementById('nlp-sub-filters').addEventListener('click', (e) => {
+                const pill = e.target.closest('.nlp-pill');
+                if (!pill) return;
+                state.nlpSubFilter = pill.getAttribute('data-nlp-filter');
+                document.querySelectorAll('.nlp-pill').forEach((p) => {
+                    const active = p.getAttribute('data-nlp-filter') === state.nlpSubFilter;
+                    p.className = `nlp-pill whitespace-nowrap px-3 py-1 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
+                        active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+                    }`;
+                });
+                renderNonLinePay();
+            });
+
+            document.getElementById('nlp-search-input').addEventListener('input', (e) => {
+                state.nlpSearch = e.target.value;
+                renderNonLinePay();
+            });
+
+            document.getElementById('nlp-hide-full-toggle').addEventListener('change', (e) => {
+                state.nlpHideFull = e.target.checked;
+                const chip = document.getElementById('nlp-hide-full-chip');
+                chip.className = state.nlpHideFull
+                    ? 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-300 bg-indigo-50 text-xs font-semibold text-indigo-700 cursor-pointer select-none transition-colors'
+                    : 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 cursor-pointer select-none hover:bg-slate-50 transition-colors';
+                renderNonLinePay();
+            });
+
+            document.getElementById('nlp-card-list').addEventListener('click', (e) => {
+                const btn = e.target.closest('.nlp-toggle-full-btn');
+                if (!btn) return;
+                toggleFullMark(btn.getAttribute('data-nlp-toggle'), btn.getAttribute('data-nlp-limit'));
+            });
+
+            // 免 confirm() 的二段式安全重置按鈕
+            let nlpResetTimer = null;
+            const nlpResetBtn = document.getElementById('nlp-reset-btn');
+            nlpResetBtn.addEventListener('click', () => {
+                const hasAny = NON_LINEPAY_OFFERS.some((o) => isOfferFull(o.id, o.limitType));
+                if (!hasAny) return;
+                if (!state.nlpResetArmed) {
+                    state.nlpResetArmed = true;
+                    nlpResetBtn.textContent = '⚠️ 再點一次確認重置';
+                    nlpResetBtn.className = 'px-3 py-1.5 rounded-xl border border-rose-400 bg-rose-600 text-white text-xs font-bold transition-colors cursor-pointer';
+                    clearTimeout(nlpResetTimer);
+                    nlpResetTimer = setTimeout(() => {
+                        state.nlpResetArmed = false;
+                        nlpResetBtn.textContent = '↺ 重置滿額';
+                        nlpResetBtn.className = 'px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-xs font-semibold transition-colors cursor-pointer';
+                    }, 3000);
+                } else {
+                    clearTimeout(nlpResetTimer);
+                    state.nlpResetArmed = false;
+                    NON_LINEPAY_OFFERS.forEach((o) => { delete state.fullMarks[o.id]; });
+                    persistFullMarks();
+                    nlpResetBtn.textContent = '↺ 重置滿額';
+                    nlpResetBtn.className = 'px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-xs font-semibold transition-colors cursor-pointer';
+                    renderSearchResults();
+                    renderNonLinePay();
+                }
             });
             document.getElementById('reset-full-btn').addEventListener('click', () => {
                 state.fullOffers = [];
@@ -2157,6 +2797,8 @@
                 updateCurrencyUI();
                 renderQuickChips();
                 renderSearchResults();
+                renderNonLinePayDayBanner();
+                renderNonLinePay();
                 renderOverview();
                 renderCalendar();
             } catch (err) {
