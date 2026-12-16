@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>20261216_LPM3S 機構階層與行程測試器</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: #14171d;
+      color: #e6edf3;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #viewer {
+      flex: 1;
+      position: relative;
+      background: radial-gradient(circle at 30% 25%, #232936, #11141a 75%);
+    }
+    #panel {
+      width: 360px;
+      background: #1b202b;
+      border-left: 1px solid #2d3546;
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 12px;
+      overflow-y: auto;
+    }
+    h1 {
+      font-size: 15px;
+      margin: 0;
+      font-weight: 600;
+    }
+    .sub {
+      font-size: 12px;
+      color: #9aa5b4;
+      line-height: 1.5;
+    }
+    .card {
+      background: #131720;
+      border: 1px solid #2a3242;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .card-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #8ab4f8;
+      margin-bottom: 8px;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    button, .file-btn {
+      background: #2b3446;
+      color: #e6edf3;
+      border: 1px solid #3c4861;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button:hover, .file-btn:hover {
+      background: #37435b;
+    }
+    input[type="file"] {
+      display: none;
+    }
+    .slider-item {
+      margin-bottom: 10px;
+    }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #3b82f6;
+    }
+    #tree {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      line-height: 1.55;
+      max-height: 240px;
+      overflow: auto;
+      white-space: pre;
+      color: #cbd5e1;
+    }
+    #error-banner {
+      display: none;
+      font-size: 12px;
+      color: #fca5a5;
+      background: rgba(127, 29, 29, 0.35);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-top: 6px;
+      word-break: break-all;
+    }
+    #drop-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(37, 99, 235, 0.22);
+      border: 3px dashed #60a5fa;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 600;
+      color: #fff;
+      z-index: 99;
+      pointer-events: none;
+    }
+    body.dragging #drop-overlay {
+      display: flex;
+    }
+    .hint {
+      font-size: 11px;
+      color: #8b96a5;
+      line-height: 1.45;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="drop-overlay">放開滑鼠即可載入模型</div>
+  <div id="viewer"></div>
+
+  <div id="panel">
+    <div>
+      <h1>20261216_LPM3S 機構檢視器</h1>
+      <div class="sub">直讀同目錄 <code>20261216_LPM3S.glb</code>；Y / Z 軸向對調與正反向係數已套用</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">1. 模型控制</div>
+      <div class="row">
+        <button id="btn-reload">重新讀取</button>
+        <label class="file-btn" for="glb-input">改選檔案</label>
+        <input id="glb-input" type="file" accept=".glb,.gltf" />
+        <button id="btn-reset-cam">重設視角</button>
+        <button id="btn-reset-pose">行程歸零</button>
+      </div>
+      <div class="hint">
+        預設直讀同目錄 <code>./20261216_LPM3S.glb</code>（需經由本機或網頁伺服器開啟）；亦可直接拖曳或改選其他檔案。
+      </div>
+      <div id="error-banner"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">2. 運動節點測試（MOV_ / CLMP_）</div>
+      <div id="motion-controls">
+        <div class="hint">尚未偵測到 MOV_ / CLMP_ 行程格式節點。</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">3. 場景階層（Scene Nodes）</div>
+      <div id="tree">尚未載入</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+
+    const MODEL_CANDIDATES = [
+      './20261216_LPM3S.glb',
+      './20261216_LPM3S.gltf'
+    ];
+
+    const viewerEl = document.getElementById('viewer');
+    const errorBanner = document.getElementById('error-banner');
+    const treeEl = document.getElementById('tree');
+    const motionEl = document.getElementById('motion-controls');
+    const fileInput = document.getElementById('glb-input');
+
+    // 命名軸向 -> 實際 Three.js 移動軸向（Y 與 Z 對調）
+    const AXIS_REMAP = {
+      x: 'x',
+      y: 'z',
+      z: 'y'
+    };
+
+    // 各軸向運動方向係數（1 正向 / -1 反向）
+    const AXIS_DIRECTION = {
+      x: 1,
+      y: -1,
+      z: -1
+    };
+
+    function showError(msg) {
+      errorBanner.textContent = msg;
+      errorBanner.style.display = 'block';
+    }
+
+    function clearError() {
+      errorBanner.textContent = '';
+      errorBanner.style.display = 'none';
+    }
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(
+      45,
+      viewerEl.clientWidth / viewerEl.clientHeight,
+      0.001,
+      100
+    );
+    camera.position.set(1.4, 1.2, 1.4);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(viewerEl.clientWidth, viewerEl.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    viewerEl.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x374151, 1.3);
+    scene.add(hemiLight);
+
+    const dirLight1 = new THREE.DirectionalLight(0xffffff, 1.8);
+    dirLight1.position.set(2.5, 4, 3);
+    scene.add(dirLight1);
+
+    const dirLight2 = new THREE.DirectionalLight(0x93c5fd, 0.7);
+    dirLight2.position.set(-3, -2, -2);
+    scene.add(dirLight2);
+
+    const axesHelper = new THREE.AxesHelper(0.35);
+    scene.add(axesHelper);
+
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://unpkg.com/three@0.169.0/examples/jsm/libs/draco/');
+
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.setDRACOLoader(dracoLoader);
+
+    let currentRoot = null;
+    let motionEntries = [];
+
+    function fitCameraToObject(obj) {
+      const box = new THREE.Box3().setFromObject(obj);
+      if (box.isEmpty()) return;
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z) || 1;
+
+      const dist = maxDim * 1.65;
+      camera.position.set(center.x + dist * 0.75, center.y + dist * 0.65, center.z + dist * 0.75);
+      controls.target.copy(center);
+      controls.update();
+    }
+
+    function buildTreeText(root) {
+      const lines = [];
+      let nodeCount = 0;
+      let meshCount = 0;
+
+      function walk(obj, depth) {
+        nodeCount++;
+        if (obj.isMesh) meshCount++;
+        const indent = '  '.repeat(depth);
+        const tag = obj.isMesh ? '[Mesh]' : (obj.children.length > 0 ? '[Node/Empty]' : '[Empty/Leaf]');
+        lines.push(`${indent}${tag} ${obj.name || '(unnamed)'}`);
+        for (const ch of obj.children) {
+          walk(ch, depth + 1);
+        }
+      }
+
+      walk(root, 0);
+      return `Nodes: ${nodeCount} | Meshes: ${meshCount}\n\n` + lines.join('\n');
+    }
+
+    function parseMotionNode(obj) {
+      const name = obj.name || '';
+      const match = name.match(/^(MOV|CLMP)_.+?_([XYZ])_(m?\d+)to(m?\d+)(MM|M)$/i);
+      if (!match) return null;
+
+      const namedAxis = match[2].toLowerCase();
+      const targetAxis = AXIS_REMAP[namedAxis] ?? namedAxis;
+      const unit = match[5].toUpperCase();
+      const scale = unit === 'MM' ? 0.001 : 1.0;
+      const dir = AXIS_DIRECTION[namedAxis] ?? 1;
+
+      const parseNum = (s) => Number(s.replace(/^m/i, '-'));
+      const startRaw = parseNum(match[3]);
+      const endRaw = parseNum(match[4]);
+
+      return {
+        obj,
+        name,
+        namedAxis,
+        targetAxis,
+        unit,
+        scale,
+        dir,
+        minVal: Math.min(startRaw, endRaw),
+        maxVal: Math.max(startRaw, endRaw),
+        basePos: obj.position.clone()
+      };
+    }
+
+    function setupMotionControls(root) {
+      motionEntries = [];
+      motionEl.innerHTML = '';
+
+      root.traverse((obj) => {
+        const entry = parseMotionNode(obj);
+        if (entry) motionEntries.push(entry);
+      });
+
+      if (motionEntries.length === 0) {
+        motionEl.innerHTML = '<div class="hint">未偵測到 MOV_ / CLMP_ 行程格式節點。</div>';
+        return;
+      }
+
+      motionEntries.forEach((entry, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'slider-item';
+
+        const header = document.createElement('div');
+        header.className = 'slider-header';
+        const label = document.createElement('span');
+        const remapTag = entry.namedAxis !== entry.targetAxis ? ` -> ${entry.targetAxis.toUpperCase()}` : '';
+        const revTag = entry.dir < 0 ? ' [REV]' : '';
+        label.textContent = `${entry.name}${remapTag}${revTag}`;
+
+        const valText = document.createElement('span');
+        valText.textContent = `0 ${entry.unit}`;
+
+        const slider = document.createElement('input');
+        slider.type = 'range';
+        slider.min = String(entry.minVal);
+        slider.max = String(entry.maxVal);
+        slider.step = entry.unit === 'MM' ? '1' : '0.01';
+        slider.value = '0';
+        slider.dataset.idx = String(idx);
+
+        slider.addEventListener('input', () => {
+          const v = Number(slider.value);
+          valText.textContent = `${v} ${entry.unit}`;
+          entry.obj.position.copy(entry.basePos);
+          entry.obj.position[entry.targetAxis] = entry.basePos[entry.targetAxis] + v * entry.scale * entry.dir;
+        });
+
+        header.appendChild(label);
+        header.appendChild(valText);
+        wrap.appendChild(header);
+        wrap.appendChild(slider);
+        motionEl.appendChild(wrap);
+      });
+    }
+
+    function applyLoadedGltf(gltf) {
+      clearError();
+      if (currentRoot) {
+        scene.remove(currentRoot);
+      }
+      currentRoot = gltf.scene;
+      scene.add(currentRoot);
+      fitCameraToObject(currentRoot);
+      treeEl.textContent = buildTreeText(currentRoot);
+      setupMotionControls(currentRoot);
+    }
+
+    function loadGltfFromBuffer(arrayBuffer) {
+      gltfLoader.parse(
+        arrayBuffer,
+        '',
+        (gltf) => applyLoadedGltf(gltf),
+        (err) => {
+          console.error(err);
+          showError(`模型解析失敗：${err.message || err}`);
+        }
+      );
+    }
+
+    async function loadDefaultModel() {
+      clearError();
+      for (const candidate of MODEL_CANDIDATES) {
+        try {
+          const res = await fetch(`${candidate}?t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const buf = await res.arrayBuffer();
+          gltfLoader.parse(
+            buf,
+            '',
+            (gltf) => applyLoadedGltf(gltf),
+            (err) => {
+              console.error(err);
+              showError(`模型解析失敗（${candidate}）：${err.message || err}`);
+            }
+          );
+          return;
+        } catch (err) {
+          console.warn(candidate, err);
+        }
+      }
+      showError('找不到同目錄的 20261216_LPM3S.glb（或需透過伺服器開啟／手動改選檔案）。');
+    }
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => loadGltfFromBuffer(reader.result);
+      reader.readAsArrayBuffer(file);
+    });
+
+    document.getElementById('btn-reload').addEventListener('click', () => {
+      loadDefaultModel();
+    });
+
+    window.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      document.body.classList.add('dragging');
+    });
+
+    window.addEventListener('dragleave', (e) => {
+      if (e.target === document.body || e.clientX === 0) {
+        document.body.classList.remove('dragging');
+      }
+    });
+
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+      document.body.classList.remove('dragging');
+      const file = e.dataTransfer?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => loadGltfFromBuffer(reader.result);
+      reader.readAsArrayBuffer(file);
+    });
+
+    document.getElementById('btn-reset-cam').addEventListener('click', () => {
+      if (!currentRoot) return;
+      fitCameraToObject(currentRoot);
+    });
+
+    document.getElementById('btn-reset-pose').addEventListener('click', () => {
+      motionEl.querySelectorAll('input[type="range"]').forEach((slider) => {
+        slider.value = '0';
+        slider.dispatchEvent(new Event('input'));
+      });
+    });
+
+    loadDefaultModel();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = viewerEl.clientWidth / viewerEl.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(viewerEl.clientWidth, viewerEl.clientHeight);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
