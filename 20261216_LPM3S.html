@@ -20,6 +20,18 @@
       position: relative;
       background: radial-gradient(circle at 30% 25%, #232936, #11141a 75%);
     }
+    #viewer canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: default;
+    }
+    #viewer canvas.can-grab {
+      cursor: grab;
+    }
+    #viewer canvas.grabbing {
+      cursor: grabbing;
+    }
     #panel {
       width: 360px;
       background: #1b202b;
@@ -147,7 +159,7 @@
   <div id="panel">
     <div>
       <h1>20261216_LPM3S 機構檢視器</h1>
-      <div class="sub">直讀同目錄 <code>20261216_LPM3S.glb</code>；Y / Z 軸向對調與正反向係數已套用</div>
+      <div class="sub">直讀 <code>20261216_LPM3S.glb</code>；支援點選 <code>1290-20-200-AN-1</code> 拖曳 X-Y</div>
     </div>
 
     <div class="card">
@@ -160,7 +172,7 @@
         <button id="btn-reset-pose">行程歸零</button>
       </div>
       <div class="hint">
-        預設直讀同目錄 <code>./20261216_LPM3S.glb</code>（需經由本機或網頁伺服器開啟）；亦可直接拖曳或改選其他檔案。
+        滑鼠移到 <code>TABLE_ASM-1/1290-20-200-AN-1</code> 會顯示手掌游標，按住即可在 X-Y 平面拖曳。
       </div>
       <div id="error-banner"></div>
     </div>
@@ -189,6 +201,8 @@
       './20261216_LPM3S.gltf'
     ];
 
+    const DRAG_TARGET_NAME = 'TABLE_ASM-1/1290-20-200-AN-1';
+
     const viewerEl = document.getElementById('viewer');
     const errorBanner = document.getElementById('error-banner');
     const treeEl = document.getElementById('tree');
@@ -205,7 +219,7 @@
     // 各軸向運動方向係數（1 正向 / -1 反向）
     const AXIS_DIRECTION = {
       x: 1,
-      y: 1,
+      y: -1,
       z: -1
     };
 
@@ -237,7 +251,8 @@
     renderer.toneMappingExposure = 1.0;
     viewerEl.appendChild(renderer.domElement);
 
-    const controls = new OrbitControls(camera, renderer.domElement);
+    const domCanvas = renderer.domElement;
+    const controls = new OrbitControls(camera, domCanvas);
     controls.enableDamping = true;
 
     const hemiLight = new THREE.HemisphereLight(0xffffff, 0x374151, 1.3);
@@ -261,7 +276,20 @@
     gltfLoader.setDRACOLoader(dracoLoader);
 
     let currentRoot = null;
+    let dragHandleObject = null;
     let motionEntries = [];
+    let motionByNamedAxis = {};
+
+    // 射線與 X-Y 平面拖曳狀態
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    const dragPlane = new THREE.Plane();
+    const dragStartWorld = new THREE.Vector3();
+    const dragCurrentWorld = new THREE.Vector3();
+
+    let isHoveringHandle = false;
+    let isDraggingXY = false;
+    let dragStartValues = { x: 0, y: 0 };
 
     function fitCameraToObject(obj) {
       const box = new THREE.Box3().setFromObject(obj);
@@ -296,6 +324,20 @@
       return `Nodes: ${nodeCount} | Meshes: ${meshCount}\n\n` + lines.join('\n');
     }
 
+    function findDragHandle(root) {
+      let exact = null;
+      let fallback = null;
+      root.traverse((obj) => {
+        if (!obj.name) return;
+        if (obj.name === DRAG_TARGET_NAME) {
+          exact = obj;
+        } else if (!fallback && obj.name.includes('1290-20-200-AN-1')) {
+          fallback = obj;
+        }
+      });
+      return exact || fallback;
+    }
+
     function parseMotionNode(obj) {
       const name = obj.name || '';
       const match = name.match(/^(MOV|CLMP)_.+?_([XYZ])_(m?\d+)to(m?\d+)(MM|M)$/i);
@@ -321,17 +363,41 @@
         dir,
         minVal: Math.min(startRaw, endRaw),
         maxVal: Math.max(startRaw, endRaw),
-        basePos: obj.position.clone()
+        basePos: obj.position.clone(),
+        currentVal: 0,
+        slider: null,
+        valText: null
       };
+    }
+
+    function setMotionValue(entry, rawVal) {
+      if (!entry) return;
+      const clamped = Math.min(entry.maxVal, Math.max(entry.minVal, rawVal));
+      const rounded = entry.unit === 'MM' ? Math.round(clamped) : Number(clamped.toFixed(2));
+      entry.currentVal = rounded;
+      entry.obj.position.copy(entry.basePos);
+      entry.obj.position[entry.targetAxis] = entry.basePos[entry.targetAxis] + rounded * entry.scale * entry.dir;
+      if (entry.slider && String(entry.slider.value) !== String(rounded)) {
+        entry.slider.value = String(rounded);
+      }
+      if (entry.valText) {
+        entry.valText.textContent = `${rounded} ${entry.unit}`;
+      }
     }
 
     function setupMotionControls(root) {
       motionEntries = [];
+      motionByNamedAxis = {};
       motionEl.innerHTML = '';
 
       root.traverse((obj) => {
         const entry = parseMotionNode(obj);
-        if (entry) motionEntries.push(entry);
+        if (entry) {
+          motionEntries.push(entry);
+          if (!motionByNamedAxis[entry.namedAxis]) {
+            motionByNamedAxis[entry.namedAxis] = entry;
+          }
+        }
       });
 
       if (motionEntries.length === 0) {
@@ -361,11 +427,11 @@
         slider.value = '0';
         slider.dataset.idx = String(idx);
 
+        entry.slider = slider;
+        entry.valText = valText;
+
         slider.addEventListener('input', () => {
-          const v = Number(slider.value);
-          valText.textContent = `${v} ${entry.unit}`;
-          entry.obj.position.copy(entry.basePos);
-          entry.obj.position[entry.targetAxis] = entry.basePos[entry.targetAxis] + v * entry.scale * entry.dir;
+          setMotionValue(entry, Number(slider.value));
         });
 
         header.appendChild(label);
@@ -376,13 +442,103 @@
       });
     }
 
+    function updateCursorClass() {
+      domCanvas.classList.remove('can-grab', 'grabbing');
+      if (isDraggingXY) {
+        domCanvas.classList.add('grabbing');
+      } else if (isHoveringHandle) {
+        domCanvas.classList.add('can-grab');
+      }
+    }
+
+    function updatePointerNDC(e) {
+      const rect = domCanvas.getBoundingClientRect();
+      pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    }
+
+    function hitTestDragHandle(e) {
+      if (!dragHandleObject) return null;
+      updatePointerNDC(e);
+      raycaster.setFromCamera(pointerNDC, camera);
+      const hits = raycaster.intersectObject(dragHandleObject, true);
+      return hits.length > 0 ? hits[0] : null;
+    }
+
+    function getAxisWorldDelta(axisChar, worldDeltaVec) {
+      const entry = motionByNamedAxis[axisChar];
+      if (!entry) return 0;
+      const threeAxis = entry.targetAxis; // 'x' | 'y' | 'z'
+      const rawMeters = worldDeltaVec[threeAxis] * entry.dir;
+      return rawMeters / entry.scale;
+    }
+
+    domCanvas.addEventListener('pointermove', (e) => {
+      if (isDraggingXY) {
+        updatePointerNDC(e);
+        raycaster.setFromCamera(pointerNDC, camera);
+        if (raycaster.ray.intersectPlane(dragPlane, dragCurrentWorld)) {
+          const worldDelta = dragCurrentWorld.clone().sub(dragStartWorld);
+          const dxEntry = motionByNamedAxis['x'];
+          const dyEntry = motionByNamedAxis['y'];
+
+          if (dxEntry) {
+            setMotionValue(dxEntry, dragStartValues.x + getAxisWorldDelta('x', worldDelta));
+          }
+          if (dyEntry) {
+            setMotionValue(dyEntry, dragStartValues.y + getAxisWorldDelta('y', worldDelta));
+          }
+        }
+        return;
+      }
+
+      const hit = hitTestDragHandle(e);
+      isHoveringHandle = Boolean(hit);
+      updateCursorClass();
+    });
+
+    domCanvas.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      const hit = hitTestDragHandle(e);
+      if (!hit) return;
+
+      isDraggingXY = true;
+      isHoveringHandle = true;
+      controls.enabled = false;
+      updateCursorClass();
+
+      // 以交點建立水平 X-Y 平面（Three.js 中法向量為 +Y）
+      dragPlane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 1, 0), hit.point);
+      dragStartWorld.copy(hit.point);
+
+      dragStartValues = {
+        x: motionByNamedAxis['x']?.currentVal ?? 0,
+        y: motionByNamedAxis['y']?.currentVal ?? 0
+      };
+    });
+
+    function endXYDrag() {
+      if (!isDraggingXY) return;
+      isDraggingXY = false;
+      controls.enabled = true;
+      updateCursorClass();
+    }
+
+    window.addEventListener('pointerup', endXYDrag);
+    window.addEventListener('pointercancel', endXYDrag);
+
     function applyLoadedGltf(gltf) {
       clearError();
+      endXYDrag();
+      isHoveringHandle = false;
+      updateCursorClass();
+
       if (currentRoot) {
         scene.remove(currentRoot);
       }
       currentRoot = gltf.scene;
       scene.add(currentRoot);
+      dragHandleObject = findDragHandle(currentRoot);
       fitCameraToObject(currentRoot);
       treeEl.textContent = buildTreeText(currentRoot);
       setupMotionControls(currentRoot);
@@ -463,10 +619,7 @@
     });
 
     document.getElementById('btn-reset-pose').addEventListener('click', () => {
-      motionEl.querySelectorAll('input[type="range"]').forEach((slider) => {
-        slider.value = '0';
-        slider.dispatchEvent(new Event('input'));
-      });
+      motionEntries.forEach((entry) => setMotionValue(entry, 0));
     });
 
     loadDefaultModel();
