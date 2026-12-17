@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>20261216_LPM3S 機構階層與行程測試器</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: #14171d;
+      color: #e6edf3;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #viewer {
+      flex: 1;
+      position: relative;
+      background: radial-gradient(circle at 30% 25%, #232936, #11141a 75%);
+    }
+    #viewer canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: default;
+      touch-action: none;
+    }
+    #viewer canvas.can-grab {
+      cursor: grab;
+    }
+    #viewer canvas.grabbing,
+    #viewer canvas.can-pointer {
+      cursor: pointer;
+    }
+    #panel {
+      width: 360px;
+      background: #1b202b;
+      border-left: 1px solid #2d3546;
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 12px;
+      overflow-y: auto;
+    }
+    h1 {
+      font-size: 15px;
+      margin: 0;
+      font-weight: 600;
+    }
+    .sub {
+      font-size: 12px;
+      color: #9aa5b4;
+      line-height: 1.5;
+    }
+    .card {
+      background: #131720;
+      border: 1px solid #2a3242;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .card-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #8ab4f8;
+      margin-bottom: 8px;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    button, .file-btn {
+      background: #2b3446;
+      color: #e6edf3;
+      border: 1px solid #3c4861;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button:hover, .file-btn:hover {
+      background: #37435b;
+    }
+    input[type="file"] {
+      display: none;
+    }
+    .slider-item {
+      margin-bottom: 10px;
+    }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #3b82f6;
+    }
+    .status-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #9aa5b4;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-top: 6px;
+    }
+    #error-banner {
+      display: none;
+      font-size: 12px;
+      color: #fca5a5;
+      background: rgba(127, 29, 29, 0.35);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-top: 6px;
+      word-break: break-all;
+    }
+    #drop-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(37, 99, 235, 0.22);
+      border: 3px dashed #60a5fa;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 600;
+      color: #fff;
+      z-index: 99;
+      pointer-events: none;
+    }
+    body.dragging #drop-overlay {
+      display: flex;
+    }
+    .hint {
+      font-size: 11px;
+      color: #8b96a5;
+      line-height: 1.45;
+    }
+    .dual-hand-badge {
+      position: fixed;
+      pointer-events: none;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(96, 165, 250, 0.65);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      transform: translate(12px, -50%);
+      white-space: nowrap;
+    }
+    .dual-hand-badge.active {
+      display: inline-flex;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="drop-overlay">放開滑鼠即可載入模型</div>
+  <div id="dual-hand-badge" class="dual-hand-badge">🖐️ 🖐️ 雙手連動點擊</div>
+  <div id="viewer"></div>
+
+  <div id="panel">
+    <div>
+      <h1>20261216_LPM3S 機構檢視器</h1>
+      <div class="sub">直讀 <code>20261216_LPM3S.glb</code>；支援元件／Y+50mm 交互點點擊作動與 X-Y 拖曳</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">1. 模型控制</div>
+      <div class="row">
+        <button id="btn-reload">重新讀取</button>
+        <label class="file-btn" for="glb-input">改選檔案</label>
+        <input id="glb-input" type="file" accept=".glb,.gltf" />
+        <button id="btn-reset-cam">重設視角</button>
+        <button id="btn-reset-pose">行程歸零</button>
+      </div>
+      <div class="hint">
+        拖曳 <code>1290-20-200-AN-1</code> 移動 X-Y；點擊元件或前方 <code>Y + 50 mm</code> 交互點作動 Z（5 mm/s）、雙手啟動與緊停。
+      </div>
+      <div id="error-banner"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">2. 運動節點測試（MOV_ / CLMP_）</div>
+      <div id="motion-controls">
+        <div class="hint">尚未偵測到 MOV_ / CLMP_ 行程格式節點。</div>
+      </div>
+      <div class="status-line">
+        <span id="z-state-label">Z 狀態：待機</span>
+        <span id="z-pos-label">Z：0 MM</span>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+
+    const MODEL_CANDIDATES = [
+      './20261216_LPM3S.glb',
+      './20261216_LPM3S.gltf'
+    ];
+
+    const DRAG_TARGET_NAME = 'TABLE_ASM-1/1290-20-200-AN-1';
+
+    // 6 個目標元件名稱（已修正為 GLB 實際無斜線節點名稱）
+    const SIX_HOTSPOT_SPECS = [
+      {
+        id: 'hotspot-z-up-1',
+        label: 'Z 向上 (Y+50mm)',
+        type: 'zUp',
+        targetName: 'NB22-C2Y-002_ASM-2NPB22-F11S_ASM-1NPB22-F-S-1',
+        color: 0x38bdf8,
+        fallbackOffset: [0.06, 0.04, 0.05]
+      },
+      {
+        id: 'hotspot-z-down-1',
+        label: 'Z 向下 (Y+50mm)',
+        type: 'zDown',
+        targetName: 'NB22-C2Y-002_ASM-1NPB22-F11S_ASM-1NPB22-F-S-1',
+        color: 0xf59e0b,
+        fallbackOffset: [-0.06, 0.04, 0.05]
+      },
+      {
+        id: 'hotspot-start-1',
+        label: '啟動雙手 A (Y+50mm)',
+        type: 'startDual',
+        targetName: 'NB22-C2Y-002_ASM-2NPB22-F11G_ASM-1NPB22-F-G-1',
+        color: 0x22c55e,
+        fallbackOffset: [0.12, 0.02, 0.05]
+      },
+      {
+        id: 'hotspot-start-2',
+        label: '啟動雙手 B (Y+50mm)',
+        type: 'startDual',
+        targetName: 'NB22-C2Y-002_ASM-1NPB22-F11G_ASM-1NPB22-F-G-1',
+        color: 0x22c55e,
+        fallbackOffset: [-0.12, 0.02, 0.05]
+      },
+      {
+        id: 'hotspot-estop-1',
+        label: '緊停雙手 A (Y+50mm)',
+        type: 'estopDual',
+        targetName: 'NB22-C1Y-003_ASM-2NPB22-T11_ASM-1PPB22-T05B-1',
+        color: 0xef4444,
+        fallbackOffset: [0.18, -0.02, 0.05]
+      },
+      {
+        id: 'hotspot-estop-2',
+        label: '緊停雙手 B (Y+50mm)',
+        type: 'estopDual',
+        targetName: 'NB22-C1Y-003_ASM-1NPB22-T11_ASM-1PPB22-T05B-1',
+        color: 0xef4444,
+        fallbackOffset: [-0.18, -0.02, 0.05]
+      }
+    ];
+
+    const ACTION_TARGETS = {
+      zUp: ['NB22-C2Y-002_ASM-2NPB22-F11S_ASM-1NPB22-F-S-1'],
+      zDown: ['NB22-C2Y-002_ASM-1NPB22-F11S_ASM-1NPB22-F-S-1'],
+      startDual: [
+        'NB22-C2Y-002_ASM-2NPB22-F11G_ASM-1NPB22-F-G-1',
+        'NB22-C2Y-002_ASM-1NPB22-F11G_ASM-1NPB22-F-G-1'
+      ],
+      estopDual: [
+        'NB22-C1Y-003_ASM-2NPB22-T11_ASM-1PPB22-T05B-1',
+        'NB22-C1Y-003_ASM-1NPB22-T11_ASM-1PPB22-T05B-1'
+      ]
+    };
+
+    const HOTSPOT_FRONT_MM = 50; // 元件前方 +50 mm
+    const Z_SPEED_MM_PER_SEC = 5;
+
+    const viewerEl = document.getElementById('viewer');
+    const errorBanner = document.getElementById('error-banner');
+    const motionEl = document.getElementById('motion-controls');
+    const fileInput = document.getElementById('glb-input');
+    const dualBadgeEl = document.getElementById('dual-hand-badge');
+    const zStateLabel = document.getElementById('z-state-label');
+    const zPosLabel = document.getElementById('z-pos-label');
+
+    // 命名軸向 -> 實際 Three.js 移動軸向（Y 與 Z 對調）
+    const AXIS_REMAP = {
+      x: 'x',
+      y: 'z',
+      z: 'y'
+    };
+
+    // 各軸向運動方向係數（1 正向 / -1 反向；Y 軸已反向）
+    const AXIS_DIRECTION = {
+      x: 1,
+      y: -1,
+      z: -1
+    };
+
+    function showError(msg) {
+      errorBanner.textContent = msg;
+      errorBanner.style.display = 'block';
+    }
+
+    function clearError() {
+      errorBanner.textContent = '';
+      errorBanner.style.display = 'none';
+    }
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(
+      45,
+      viewerEl.clientWidth / viewerEl.clientHeight,
+      0.001,
+      100
+    );
+    camera.position.set(1.4, 1.2, 1.4);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(viewerEl.clientWidth, viewerEl.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    viewerEl.appendChild(renderer.domElement);
+
+    const domCanvas = renderer.domElement;
+    const controls = new OrbitControls(camera, domCanvas);
+    controls.enableDamping = true;
+
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x374151, 1.3);
+    scene.add(hemiLight);
+
+    const dirLight1 = new THREE.DirectionalLight(0xffffff, 1.8);
+    dirLight1.position.set(2.5, 4, 3);
+    scene.add(dirLight1);
+
+    const dirLight2 = new THREE.DirectionalLight(0x93c5fd, 0.7);
+    dirLight2.position.set(-3, -2, -2);
+    scene.add(dirLight2);
+
+    const axesHelper = new THREE.AxesHelper(0.35);
+    scene.add(axesHelper);
+
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://unpkg.com/three@0.169.0/examples/jsm/libs/draco/');
+
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.setDRACOLoader(dracoLoader);
+
+    const hotspotGroup = new THREE.Group();
+    hotspotGroup.name = 'INTERACTIVE_HOTSPOTS_Y50MM';
+    scene.add(hotspotGroup);
+
+    let currentRoot = null;
+    let dragHandleObject = null;
+    let actionHitObjects = [];
+    let hotspotEntries = [];
+    let motionEntries = [];
+    let motionByNamedAxis = {};
+
+    const zMotionState = {
+      mode: 'idle',
+      returnTargetMM: 0
+    };
+
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    const dragPlane = new THREE.Plane();
+    const dragStartWorld = new THREE.Vector3();
+    const dragCurrentWorld = new THREE.Vector3();
+
+    let hoverActionType = null;
+    let hoverHotspotId = null;
+    let isHoveringDragHandle = false;
+    let isDraggingXY = false;
+    let dragStartValues = { x: 0, y: 0 };
+    let lastClientPos = { x: 0, y: 0 };
+
+    function getNamedYOffsetMeters(mmValue = HOTSPOT_FRONT_MM) {
+      const threeAxis = AXIS_REMAP.y ?? 'z';
+      const dir = AXIS_DIRECTION.y ?? 1;
+      const vec = new THREE.Vector3(0, 0, 0);
+      vec[threeAxis] = (mmValue * 0.001) * dir;
+      return vec;
+    }
+
+    function clearHotspots() {
+      while (hotspotGroup.children.length > 0) {
+        const child = hotspotGroup.children[0];
+        hotspotGroup.remove(child);
+        if (child.geometry) child.geometry.dispose();
+        if (child.material) child.material.dispose();
+      }
+      hotspotEntries = [];
+      hoverHotspotId = null;
+    }
+
+    function buildSixHotspots(root) {
+      clearHotspots();
+      if (!root) return;
+
+      root.updateWorldMatrix(true, true);
+      const rootBox = new THREE.Box3().setFromObject(root);
+      const rootCenter = rootBox.isEmpty() ? new THREE.Vector3() : rootBox.getCenter(new THREE.Vector3());
+      const yOffsetVec = getNamedYOffsetMeters(HOTSPOT_FRONT_MM);
+
+      SIX_HOTSPOT_SPECS.forEach((spec) => {
+        const targetObj = root.getObjectByName(spec.targetName) || null;
+        const fallbackPos = new THREE.Vector3(
+          rootCenter.x + spec.fallbackOffset[0],
+          rootCenter.y + spec.fallbackOffset[1],
+          rootCenter.z + spec.fallbackOffset[2]
+        );
+
+        const sphereGeo = new THREE.SphereGeometry(0.014, 20, 20);
+        const sphereMat = new THREE.MeshStandardMaterial({
+          color: spec.color,
+          emissive: spec.color,
+          emissiveIntensity: 0.55,
+          roughness: 0.25,
+          metalness: 0.1,
+          transparent: true,
+          opacity: 0.92
+        });
+        const mesh = new THREE.Mesh(sphereGeo, sphereMat);
+        mesh.name = spec.id;
+        mesh.userData.hotspotId = spec.id;
+
+        const entry = {
+          id: spec.id,
+          label: spec.label,
+          type: spec.type,
+          targetObj,
+          fallbackPos,
+          yOffsetVec: yOffsetVec.clone(),
+          mesh
+        };
+
+        hotspotGroup.add(mesh);
+        hotspotEntries.push(entry);
+      });
+
+      syncHotspotPositions();
+    }
+
+    function syncHotspotPositions() {
+      const box = new THREE.Box3();
+      const center = new THREE.Vector3();
+
+      for (const entry of hotspotEntries) {
+        if (entry.targetObj) {
+          entry.targetObj.updateWorldMatrix(true, true);
+          box.setFromObject(entry.targetObj);
+          if (!box.isEmpty()) {
+            box.getCenter(center);
+            entry.mesh.position.copy(center).add(entry.yOffsetVec);
+            continue;
+          }
+          entry.targetObj.getWorldPosition(center);
+          entry.mesh.position.copy(center).add(entry.yOffsetVec);
+        } else {
+          entry.mesh.position.copy(entry.fallbackPos).add(entry.yOffsetVec);
+        }
+
+        const isHovered = entry.id === hoverHotspotId;
+        const targetScale = isHovered ? 1.35 : 1.0;
+        entry.mesh.scale.setScalar(targetScale);
+        entry.mesh.material.emissiveIntensity = isHovered ? 1.0 : 0.55;
+      }
+    }
+
+    function updateZStatusUI() {
+      const zEntry = motionByNamedAxis['z'];
+      const cur = zEntry ? zEntry.currentVal : 0;
+      const unit = zEntry ? zEntry.unit : 'MM';
+      zPosLabel.textContent = `Z：${Number(cur).toFixed(1)} ${unit}`;
+
+      const modeTextMap = {
+        idle: 'Z 狀態：待機',
+        hold_up: 'Z 狀態：Z 向上（5 mm/s）',
+        hold_down: 'Z 狀態：Z 向下（5 mm/s）',
+        cycle_down: 'Z 狀態：啟動 → 前往最下位置（5 mm/s）',
+        cycle_return: `Z 狀態：啟動 → 返回原位（${Number(zMotionState.returnTargetMM).toFixed(1)} ${unit}）`
+      };
+      zStateLabel.textContent = modeTextMap[zMotionState.mode] || 'Z 狀態：待機';
+    }
+
+    function stopZMotion() {
+      zMotionState.mode = 'idle';
+      updateZStatusUI();
+    }
+
+    function fitCameraToObject(obj) {
+      const box = new THREE.Box3().setFromObject(obj);
+      if (box.isEmpty()) return;
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z) || 1;
+
+      const dist = maxDim * 1.65;
+      camera.position.set(center.x + dist * 0.75, center.y + dist * 0.65, center.z + dist * 0.75);
+      controls.target.copy(center);
+      controls.update();
+    }
+
+    function findMatchingObjects(root, nameList) {
+      const targets = new Set(nameList);
+      const found = [];
+      root.traverse((obj) => {
+        if (!obj.name) return;
+        if (targets.has(obj.name)) {
+          found.push(obj);
+        }
+      });
+      return found;
+    }
+
+    function collectActionHitObjects(root) {
+      actionHitObjects = [];
+      const groups = [
+        { type: 'zUp', names: ACTION_TARGETS.zUp },
+        { type: 'zDown', names: ACTION_TARGETS.zDown },
+        { type: 'startDual', names: ACTION_TARGETS.startDual },
+        { type: 'estopDual', names: ACTION_TARGETS.estopDual }
+      ];
+
+      for (const grp of groups) {
+        const objs = findMatchingObjects(root, grp.names);
+        for (const obj of objs) {
+          actionHitObjects.push({ obj, type: grp.type });
+        }
+      }
+    }
+
+    function findDragHandle(root) {
+      let exact = null;
+      let fallback = null;
+      root.traverse((obj) => {
+        if (!obj.name) return;
+        if (obj.name === DRAG_TARGET_NAME) {
+          exact = obj;
+        } else if (!fallback && obj.name.includes('1290-20-200-AN-1')) {
+          fallback = obj;
+        }
+      });
+      return exact || fallback;
+    }
+
+    function parseMotionNode(obj) {
+      const name = obj.name || '';
+      const match = name.match(/^(MOV|CLMP)_.+?_([XYZ])_(m?\d+)to(m?\d+)(MM|M)$/i);
+      if (!match) return null;
+
+      const namedAxis = match[2].toLowerCase();
+      const targetAxis = AXIS_REMAP[namedAxis] ?? namedAxis;
+      const unit = match[5].toUpperCase();
+      const scale = unit === 'MM' ? 0.001 : 1.0;
+      const dir = AXIS_DIRECTION[namedAxis] ?? 1;
+
+      const parseNum = (s) => Number(s.replace(/^m/i, '-'));
+      const startRaw = parseNum(match[3]);
+      const endRaw = parseNum(match[4]);
+
+      return {
+        obj,
+        name,
+        namedAxis,
+        targetAxis,
+        unit,
+        scale,
+        dir,
+        minVal: Math.min(startRaw, endRaw),
+        maxVal: Math.max(startRaw, endRaw),
+        basePos: obj.position.clone(),
+        currentVal: 0,
+        slider: null,
+        valText: null
+      };
+    }
+
+    function setMotionValue(entry, rawVal, { snapToStep = false } = {}) {
+      if (!entry) return;
+      const clamped = Math.min(entry.maxVal, Math.max(entry.minVal, rawVal));
+      const finalVal = snapToStep
+        ? (entry.unit === 'MM' ? Math.round(clamped) : Number(clamped.toFixed(2)))
+        : Number(clamped.toFixed(3));
+
+      entry.currentVal = finalVal;
+      entry.obj.position.copy(entry.basePos);
+      entry.obj.position[entry.targetAxis] = entry.basePos[entry.targetAxis] + finalVal * entry.scale * entry.dir;
+
+      if (entry.slider) {
+        const displayStepVal = entry.unit === 'MM' ? Math.round(finalVal) : Number(finalVal.toFixed(2));
+        if (String(entry.slider.value) !== String(displayStepVal)) {
+          entry.slider.value = String(displayStepVal);
+        }
+      }
+      if (entry.valText) {
+        entry.valText.textContent = `${Number(finalVal).toFixed(entry.unit === 'MM' ? 1 : 2)} ${entry.unit}`;
+      }
+      if (entry.namedAxis === 'z') {
+        updateZStatusUI();
+      }
+    }
+
+    function setupMotionControls(root) {
+      motionEntries = [];
+      motionByNamedAxis = {};
+      motionEl.innerHTML = '';
+
+      root.traverse((obj) => {
+        const entry = parseMotionNode(obj);
+        if (entry) {
+          motionEntries.push(entry);
+          if (!motionByNamedAxis[entry.namedAxis]) {
+            motionByNamedAxis[entry.namedAxis] = entry;
+          }
+        }
+      });
+
+      if (motionEntries.length === 0) {
+        motionEl.innerHTML = '<div class="hint">未偵測到 MOV_ / CLMP_ 行程格式節點。</div>';
+        updateZStatusUI();
+        return;
+      }
+
+      motionEntries.forEach((entry, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'slider-item';
+
+        const header = document.createElement('div');
+        header.className = 'slider-header';
+        const label = document.createElement('span');
+        const remapTag = entry.namedAxis !== entry.targetAxis ? ` -> ${entry.targetAxis.toUpperCase()}` : '';
+        const revTag = entry.dir < 0 ? ' [REV]' : '';
+        label.textContent = `${entry.name}${remapTag}${revTag}`;
+
+        const valText = document.createElement('span');
+        valText.textContent = `0.0 ${entry.unit}`;
+
+        const slider = document.createElement('input');
+        slider.type = 'range';
+        slider.min = String(entry.minVal);
+        slider.max = String(entry.maxVal);
+        slider.step = entry.unit === 'MM' ? '1' : '0.01';
+        slider.value = '0';
+        slider.dataset.idx = String(idx);
+
+        entry.slider = slider;
+        entry.valText = valText;
+
+        slider.addEventListener('input', () => {
+          if (entry.namedAxis === 'z') {
+            stopZMotion();
+          }
+          setMotionValue(entry, Number(slider.value), { snapToStep: true });
+        });
+
+        header.appendChild(label);
+        header.appendChild(valText);
+        wrap.appendChild(header);
+        wrap.appendChild(slider);
+        motionEl.appendChild(wrap);
+      });
+
+      updateZStatusUI();
+    }
+
+    function updateCursorAndDualBadge() {
+      domCanvas.classList.remove('can-grab', 'grabbing', 'can-pointer');
+
+      if (isDraggingXY) {
+        domCanvas.classList.add('grabbing');
+      } else if (hoverActionType) {
+        domCanvas.classList.add('can-pointer');
+      } else if (isHoveringDragHandle) {
+        domCanvas.classList.add('can-grab');
+      }
+
+      const isDualHover = hoverActionType === 'startDual' || hoverActionType === 'estopDual';
+      if (isDualHover) {
+        dualBadgeEl.textContent = hoverActionType === 'startDual'
+          ? '🖐️ 🖐️ 啟動（雙手連動）'
+          : '🖐️ 🖐️ 緊停（雙手連動）';
+        dualBadgeEl.style.left = `${lastClientPos.x}px`;
+        dualBadgeEl.style.top = `${lastClientPos.y}px`;
+        dualBadgeEl.classList.add('active');
+      } else {
+        dualBadgeEl.classList.remove('active');
+      }
+    }
+
+    function updatePointerNDC(e) {
+      const rect = domCanvas.getBoundingClientRect();
+      pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    }
+
+    function hitTestHotspots(e) {
+      if (hotspotEntries.length === 0) return null;
+      updatePointerNDC(e);
+      raycaster.setFromCamera(pointerNDC, camera);
+      const meshes = hotspotEntries.map((h) => h.mesh);
+      const hits = raycaster.intersectObjects(meshes, false);
+      if (hits.length === 0) return null;
+
+      const hitMesh = hits[0].object;
+      const entry = hotspotEntries.find((h) => h.mesh === hitMesh);
+      if (!entry) return null;
+
+      return { hit: hits[0], type: entry.type, hotspot: entry };
+    }
+
+    function hitTestActionObjects(e) {
+      const hotspotHit = hitTestHotspots(e);
+      if (hotspotHit) return hotspotHit;
+
+      if (actionHitObjects.length === 0) return null;
+      updatePointerNDC(e);
+      raycaster.setFromCamera(pointerNDC, camera);
+
+      let bestHit = null;
+      for (const item of actionHitObjects) {
+        const hits = raycaster.intersectObject(item.obj, true);
+        if (hits.length > 0) {
+          if (!bestHit || hits[0].distance < bestHit.hit.distance) {
+            bestHit = { hit: hits[0], type: item.type, hotspot: null };
+          }
+        }
+      }
+      return bestHit;
+    }
+
+    function hitTestDragHandle(e) {
+      if (!dragHandleObject) return null;
+      updatePointerNDC(e);
+      raycaster.setFromCamera(pointerNDC, camera);
+      const hits = raycaster.intersectObject(dragHandleObject, true);
+      return hits.length > 0 ? hits[0] : null;
+    }
+
+    function getAxisWorldDelta(axisChar, worldDeltaVec) {
+      const entry = motionByNamedAxis[axisChar];
+      if (!entry) return 0;
+      const threeAxis = entry.targetAxis;
+      const rawMeters = worldDeltaVec[threeAxis] * entry.dir;
+      return rawMeters / entry.scale;
+    }
+
+    function triggerAction(actionType) {
+      const zEntry = motionByNamedAxis['z'];
+      if (actionType === 'estopDual') {
+        stopZMotion();
+        return;
+      }
+      if (!zEntry) return;
+
+      if (actionType === 'zUp') {
+        zMotionState.mode = 'hold_up';
+        updateZStatusUI();
+      } else if (actionType === 'zDown') {
+        zMotionState.mode = 'hold_down';
+        updateZStatusUI();
+      } else if (actionType === 'startDual') {
+        zMotionState.returnTargetMM = zEntry.currentVal;
+        zMotionState.mode = 'cycle_down';
+        updateZStatusUI();
+      }
+    }
+
+    domCanvas.addEventListener('pointermove', (e) => {
+      lastClientPos = { x: e.clientX, y: e.clientY };
+
+      if (isDraggingXY) {
+        updatePointerNDC(e);
+        raycaster.setFromCamera(pointerNDC, camera);
+        if (raycaster.ray.intersectPlane(dragPlane, dragCurrentWorld)) {
+          const worldDelta = dragCurrentWorld.clone().sub(dragStartWorld);
+          const dxEntry = motionByNamedAxis['x'];
+          const dyEntry = motionByNamedAxis['y'];
+
+          if (dxEntry) {
+            setMotionValue(dxEntry, dragStartValues.x + getAxisWorldDelta('x', worldDelta));
+          }
+          if (dyEntry) {
+            setMotionValue(dyEntry, dragStartValues.y + getAxisWorldDelta('y', worldDelta));
+          }
+        }
+        return;
+      }
+
+      const actionHit = hitTestActionObjects(e);
+      hoverActionType = actionHit ? actionHit.type : null;
+      hoverHotspotId = actionHit?.hotspot ? actionHit.hotspot.id : null;
+
+      const dragHit = !hoverActionType ? hitTestDragHandle(e) : null;
+      isHoveringDragHandle = Boolean(dragHit);
+
+      updateCursorAndDualBadge();
+    });
+
+    domCanvas.addEventListener('pointerleave', () => {
+      hoverActionType = null;
+      hoverHotspotId = null;
+      isHoveringDragHandle = false;
+      updateCursorAndDualBadge();
+    });
+
+    domCanvas.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      lastClientPos = { x: e.clientX, y: e.clientY };
+
+      const actionHit = hitTestActionObjects(e);
+      if (actionHit) {
+        hoverActionType = actionHit.type;
+        hoverHotspotId = actionHit.hotspot ? actionHit.hotspot.id : null;
+        updateCursorAndDualBadge();
+        triggerAction(actionHit.type);
+        return;
+      }
+
+      const dragHit = hitTestDragHandle(e);
+      if (!dragHit) return;
+
+      isDraggingXY = true;
+      isHoveringDragHandle = true;
+      controls.enabled = false;
+      updateCursorAndDualBadge();
+
+      dragPlane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 1, 0), dragHit.point);
+      dragStartWorld.copy(dragHit.point);
+
+      dragStartValues = {
+        x: motionByNamedAxis['x']?.currentVal ?? 0,
+        y: motionByNamedAxis['y']?.currentVal ?? 0
+      };
+    });
+
+    function endXYDrag() {
+      if (zMotionState.mode === 'hold_up' || zMotionState.mode === 'hold_down') {
+        stopZMotion();
+      }
+      if (!isDraggingXY) return;
+      isDraggingXY = false;
+      controls.enabled = true;
+      updateCursorAndDualBadge();
+    }
+
+    window.addEventListener('pointerup', endXYDrag);
+    window.addEventListener('pointercancel', endXYDrag);
+
+    function stepZMotion(dt) {
+      const zEntry = motionByNamedAxis['z'];
+      if (!zEntry || zMotionState.mode === 'idle') return;
+
+      const stepMM = Z_SPEED_MM_PER_SEC * dt;
+      const cur = zEntry.currentVal;
+
+      if (zMotionState.mode === 'hold_up') {
+        const next = Math.min(zEntry.maxVal, cur + stepMM);
+        setMotionValue(zEntry, next);
+        if (next >= zEntry.maxVal) stopZMotion();
+        return;
+      }
+
+      if (zMotionState.mode === 'hold_down') {
+        const next = Math.max(zEntry.minVal, cur - stepMM);
+        setMotionValue(zEntry, next);
+        if (next <= zEntry.minVal) stopZMotion();
+        return;
+      }
+
+      if (zMotionState.mode === 'cycle_down') {
+        const next = Math.max(zEntry.minVal, cur - stepMM);
+        setMotionValue(zEntry, next);
+        if (next <= zEntry.minVal) {
+          zMotionState.mode = 'cycle_return';
+          updateZStatusUI();
+        }
+        return;
+      }
+
+      if (zMotionState.mode === 'cycle_return') {
+        const target = Math.min(zEntry.maxVal, Math.max(zEntry.minVal, zMotionState.returnTargetMM));
+        if (Math.abs(target - cur) <= stepMM) {
+          setMotionValue(zEntry, target, { snapToStep: true });
+          stopZMotion();
+        } else {
+          const dirSign = target > cur ? 1 : -1;
+          setMotionValue(zEntry, cur + dirSign * stepMM);
+        }
+      }
+    }
+
+    function applyLoadedGltf(gltf) {
+      clearError();
+      stopZMotion();
+      endXYDrag();
+      hoverActionType = null;
+      hoverHotspotId = null;
+      isHoveringDragHandle = false;
+      updateCursorAndDualBadge();
+
+      if (currentRoot) {
+        scene.remove(currentRoot);
+      }
+      currentRoot = gltf.scene;
+      scene.add(currentRoot);
+      dragHandleObject = findDragHandle(currentRoot);
+      collectActionHitObjects(currentRoot);
+      buildSixHotspots(currentRoot);
+      fitCameraToObject(currentRoot);
+      setupMotionControls(currentRoot);
+    }
+
+    function loadGltfFromBuffer(arrayBuffer) {
+      gltfLoader.parse(
+        arrayBuffer,
+        '',
+        (gltf) => applyLoadedGltf(gltf),
+        (err) => {
+          console.error(err);
+          showError(`模型解析失敗：${err.message || err}`);
+        }
+      );
+    }
+
+    async function loadDefaultModel() {
+      clearError();
+      for (const candidate of MODEL_CANDIDATES) {
+        try {
+          const res = await fetch(`${candidate}?t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const buf = await res.arrayBuffer();
+          gltfLoader.parse(
+            buf,
+            '',
+            (gltf) => applyLoadedGltf(gltf),
+            (err) => {
+              console.error(err);
+              showError(`模型解析失敗（${candidate}）：${err.message || err}`);
+            }
+          );
+          return;
+        } catch (err) {
+          console.warn(candidate, err);
+        }
+      }
+      showError('找不到同目錄的 20261216_LPM3S.glb（或需透過伺服器開啟／手動改選檔案）。');
+    }
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => loadGltfFromBuffer(reader.result);
+      reader.readAsArrayBuffer(file);
+    });
+
+    document.getElementById('btn-reload').addEventListener('click', () => {
+      loadDefaultModel();
+    });
+
+    window.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      document.body.classList.add('dragging');
+    });
+
+    window.addEventListener('dragleave', (e) => {
+      if (e.target === document.body || e.clientX === 0) {
+        document.body.classList.remove('dragging');
+      }
+    });
+
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+      document.body.classList.remove('dragging');
+      const file = e.dataTransfer?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => loadGltfFromBuffer(reader.result);
+      reader.readAsArrayBuffer(file);
+    });
+
+    document.getElementById('btn-reset-cam').addEventListener('click', () => {
+      if (!currentRoot) return;
+      fitCameraToObject(currentRoot);
+    });
+
+    document.getElementById('btn-reset-pose').addEventListener('click', () => {
+      stopZMotion();
+      motionEntries.forEach((entry) => setMotionValue(entry, 0, { snapToStep: true }));
+    });
+
+    loadDefaultModel();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = viewerEl.clientWidth / viewerEl.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(viewerEl.clientWidth, viewerEl.clientHeight);
+    });
+
+    let lastFrameTime = performance.now();
+    function animate(now = performance.now()) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      stepZMotion(dt);
+      syncHotspotPositions();
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
