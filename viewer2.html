@@ -326,7 +326,7 @@
     }
 
     const scene = new THREE.Scene();
-
+    window.__scene = scene;
     const camera = new THREE.PerspectiveCamera(
       45,
       viewerEl.clientWidth / viewerEl.clientHeight,
