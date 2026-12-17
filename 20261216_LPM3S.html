@@ -211,7 +211,7 @@
         <button id="btn-reset-pose">行程歸零</button>
       </div>
       <div class="hint">
-        拖曳 <code>1290-20-200-AN-1</code> 移動 X-Y；雙手啟動／緊停需先按住一顆再點另一顆，啟動後手會自動解除。
+        拖曳 <code>1290-20-200-AN-1</code> 移動 X-Y；雙手啟動需先按住一顆再點另一顆（啟動後手自動解除）；緊停單按任一顆即停止。
       </div>
       <div id="error-banner"></div>
     </div>
@@ -254,7 +254,6 @@
 
     const DRAG_TARGET_NAME = 'TABLE_ASM-1/1290-20-200-AN-1';
 
-    // Z向上 / Z向下上下交換，並同時容錯比對無斜線節點名稱
     const ACTION_TARGETS = {
       zUp: [
         'NB22-C2Y-002_ASM-1/NPB22-F11S_ASM-1/NPB22-F-S-1',
@@ -295,7 +294,7 @@
     const zSpeedNum = document.getElementById('z-speed-num');
 
     let zSpeedMMPerSec = 5;
-    // 雙手第一隻手按住狀態：{ group: 'startDual' | 'estopDual', targetKey: string } | null
+    // 雙手啟動第一隻手按住狀態：{ targetKey: string } | null
     let dualFirstHand = null;
 
     // 命名軸向 -> 實際 Three.js 移動軸向（Y 與 Z 對調）
@@ -395,8 +394,7 @@
       if (!dualFirstHand) {
         dualHoldLabel.textContent = '雙手狀態：未按住';
       } else {
-        const groupLabel = dualFirstHand.group === 'startDual' ? '啟動雙手' : '緊停雙手';
-        dualHoldLabel.textContent = `雙手狀態：已按住 1 顆（${groupLabel}），請點另一顆`;
+        dualHoldLabel.textContent = '雙手狀態：啟動已按住 1 顆，請點另一顆';
       }
       zSpeedLabel.textContent = `Z 速度：${zSpeedMMPerSec.toFixed(1)} mm/s`;
     }
@@ -643,13 +641,16 @@
         domCanvas.classList.add('can-grab');
       }
 
-      const isDualHover = hoverActionType === 'startDual' || hoverActionType === 'estopDual';
-      if (isDualHover) {
-        const baseText = hoverActionType === 'startDual' ? '啟動（雙手連動）' : '緊停（雙手連動）';
-        const handHint = dualFirstHand && dualFirstHand.group === hoverActionType
+      if (hoverActionType === 'startDual') {
+        const handHint = dualFirstHand
           ? ' — 已按住 1 顆，再點另一顆觸發'
           : ' — 先按住一顆再點另一顆';
-        dualBadgeEl.textContent = `🖐️ 🖐️ ${baseText}${handHint}`;
+        dualBadgeEl.textContent = `🖐️ 🖐️ 啟動（雙手連動）${handHint}`;
+        dualBadgeEl.style.left = `${lastClientPos.x}px`;
+        dualBadgeEl.style.top = `${lastClientPos.y}px`;
+        dualBadgeEl.classList.add('active');
+      } else if (hoverActionType === 'estopDual') {
+        dualBadgeEl.textContent = '🛑 緊停（點任一顆立即停止）';
         dualBadgeEl.style.left = `${lastClientPos.x}px`;
         dualBadgeEl.style.top = `${lastClientPos.y}px`;
         dualBadgeEl.classList.add('active');
@@ -697,26 +698,27 @@
       return rawMeters / entry.scale;
     }
 
-    function executeDualAction(actionType) {
+    function executeDualStart() {
       clearDualFirstHand();
       const zEntry = motionByNamedAxis['z'];
-      if (actionType === 'estopDual') {
-        stopZMotion();
-        return;
-      }
       if (!zEntry) return;
-      if (actionType === 'startDual') {
-        zMotionState.returnTargetMM = zEntry.currentVal;
-        zMotionState.goalMM = Math.min(zEntry.maxVal, Math.max(zEntry.minVal, DUAL_TARGET_MM));
-        zMotionState.mode = 'cycle_to_100';
-        updateZStatusUI();
-      }
+      zMotionState.returnTargetMM = zEntry.currentVal;
+      zMotionState.goalMM = Math.min(zEntry.maxVal, Math.max(zEntry.minVal, DUAL_TARGET_MM));
+      zMotionState.mode = 'cycle_to_100';
+      updateZStatusUI();
     }
 
     function handleActionPointerDown(actionHit) {
       const actionType = actionHit.type;
       const hitKey = actionHit.key;
       const zEntry = motionByNamedAxis['z'];
+
+      // 緊停：單按任一顆立即停止，不需雙手
+      if (actionType === 'estopDual') {
+        clearDualFirstHand();
+        stopZMotion();
+        return;
+      }
 
       if (actionType === 'zUp') {
         clearDualFirstHand();
@@ -734,16 +736,16 @@
         return;
       }
 
-      // 雙手啟動 / 雙手緊停：需先按住同組一顆，再點同組另一顆才觸發；啟動後自動解除按住
-      if (actionType === 'startDual' || actionType === 'estopDual') {
-        if (!dualFirstHand || dualFirstHand.group !== actionType) {
-          dualFirstHand = { group: actionType, targetKey: hitKey };
+      // 雙手啟動：需先按住一顆，再點另一顆才觸發；啟動後自動解除按住
+      if (actionType === 'startDual') {
+        if (!dualFirstHand) {
+          dualFirstHand = { targetKey: hitKey };
           updateDualHoldUI();
           updateCursorAndDualBadge();
           return;
         }
         if (dualFirstHand.targetKey !== hitKey) {
-          executeDualAction(actionType);
+          executeDualStart();
           updateCursorAndDualBadge();
         }
       }
