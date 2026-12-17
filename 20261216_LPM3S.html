@@ -35,7 +35,7 @@
       cursor: pointer;
     }
     #panel {
-      width: 360px;
+      width: 370px;
       background: #1b202b;
       border-left: 1px solid #2d3546;
       display: flex;
@@ -96,6 +96,22 @@
       justify-content: space-between;
       font-size: 12px;
       margin-bottom: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .speed-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .speed-num {
+      width: 66px;
+      background: #0f131a;
+      color: #e6edf3;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 4px 6px;
+      font-size: 12px;
+      text-align: right;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
     input[type="range"] {
@@ -182,7 +198,7 @@
   <div id="panel">
     <div>
       <h1>20261216_LPM3S 機構檢視器</h1>
-      <div class="sub">直讀 <code>20261216_LPM3S.glb</code>；支援元件點擊作動與 X-Y 拖曳</div>
+      <div class="sub">直讀 <code>20261216_LPM3S.glb</code>；直接點擊 3D 模型接點與 X-Y 拖曳</div>
     </div>
 
     <div class="card">
@@ -195,7 +211,7 @@
         <button id="btn-reset-pose">行程歸零</button>
       </div>
       <div class="hint">
-        拖曳 <code>1290-20-200-AN-1</code> 移動 X-Y；點擊面板／按鈕元件作動 Z（5 mm/s）、雙手啟動與緊停。
+        拖曳 <code>1290-20-200-AN-1</code> 移動 X-Y；雙手啟動／緊停需先按住一顆再點另一顆，啟動後手會自動解除。
       </div>
       <div id="error-banner"></div>
     </div>
@@ -209,6 +225,19 @@
         <span id="z-state-label">Z 狀態：待機</span>
         <span id="z-pos-label">Z：0 MM</span>
       </div>
+      <div class="status-line">
+        <span id="dual-hold-label">雙手狀態：未按住</span>
+        <span id="z-speed-label">Z 速度：5.0 mm/s</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">3. Z 軸速度設定（1 ～ 30 mm/s）</div>
+      <div class="speed-row">
+        <input id="z-speed-slider" type="range" min="1" max="30" step="0.5" value="5" />
+        <input id="z-speed-num" class="speed-num" type="number" min="1" max="30" step="0.5" value="5" />
+      </div>
+      <div class="hint" style="margin-top: 6px;">所有 Z 軸移動共用此速度（範圍 1 ～ 30 mm/s）。</div>
     </div>
   </div>
 
@@ -225,24 +254,33 @@
 
     const DRAG_TARGET_NAME = 'TABLE_ASM-1/1290-20-200-AN-1';
 
+    // Z向上 / Z向下上下交換，並同時容錯比對無斜線節點名稱
     const ACTION_TARGETS = {
       zUp: [
-        'NB22-C2Y-002_ASM-2/NPB22-F11S_ASM-1/NPB22-F-S-1'
+        'NB22-C2Y-002_ASM-1/NPB22-F11S_ASM-1/NPB22-F-S-1',
+        'NB22-C2Y-002_ASM-1NPB22-F11S_ASM-1NPB22-F-S-1'
       ],
       zDown: [
-        'NB22-C2Y-002_ASM-1/NPB22-F11S_ASM-1/NPB22-F-S-1'
+        'NB22-C2Y-002_ASM-2/NPB22-F11S_ASM-1/NPB22-F-S-1',
+        'NB22-C2Y-002_ASM-2NPB22-F11S_ASM-1NPB22-F-S-1'
       ],
       startDual: [
         'NB22-C2Y-002_ASM-2/NPB22-F11G_ASM-1/NPB22-F-G-1',
-        'NB22-C2Y-002_ASM-1/NPB22-F11G_ASM-1/NPB22-F-G-1'
+        'NB22-C2Y-002_ASM-1/NPB22-F11G_ASM-1/NPB22-F-G-1',
+        'NB22-C2Y-002_ASM-2NPB22-F11G_ASM-1NPB22-F-G-1',
+        'NB22-C2Y-002_ASM-1NPB22-F11G_ASM-1NPB22-F-G-1'
       ],
       estopDual: [
         'NB22-C1Y-003_ASM-2/NPB22-T11_ASM-1/PPB22-T05B-1',
-        'NB22-C1Y-003_ASM-1/NPB22-T11_ASM-1/PPB22-T05B-1'
+        'NB22-C1Y-003_ASM-1/NPB22-T11_ASM-1/PPB22-T05B-1',
+        'NB22-C1Y-003_ASM-2NPB22-T11_ASM-1PPB22-T05B-1',
+        'NB22-C1Y-003_ASM-1NPB22-T11_ASM-1PPB22-T05B-1'
       ]
     };
 
-    const Z_SPEED_MM_PER_SEC = 5;
+    const DUAL_TARGET_MM = 100;
+    const MIN_Z_SPEED = 1;
+    const MAX_Z_SPEED = 30;
 
     const viewerEl = document.getElementById('viewer');
     const errorBanner = document.getElementById('error-banner');
@@ -251,6 +289,14 @@
     const dualBadgeEl = document.getElementById('dual-hand-badge');
     const zStateLabel = document.getElementById('z-state-label');
     const zPosLabel = document.getElementById('z-pos-label');
+    const dualHoldLabel = document.getElementById('dual-hold-label');
+    const zSpeedLabel = document.getElementById('z-speed-label');
+    const zSpeedSlider = document.getElementById('z-speed-slider');
+    const zSpeedNum = document.getElementById('z-speed-num');
+
+    let zSpeedMMPerSec = 5;
+    // 雙手第一隻手按住狀態：{ group: 'startDual' | 'estopDual', targetKey: string } | null
+    let dualFirstHand = null;
 
     // 命名軸向 -> 實際 Three.js 移動軸向（Y 與 Z 對調）
     const AXIS_REMAP = {
@@ -259,7 +305,7 @@
       z: 'y'
     };
 
-    // 各軸向運動方向係數（1 正向 / -1 反向；Y 軸已反向）
+    // 各軸向運動方向係數（1 正向 / -1 反向）
     const AXIS_DIRECTION = {
       x: 1,
       y: 1,
@@ -277,6 +323,7 @@
     }
 
     const scene = new THREE.Scene();
+    window.__scene = scene;
 
     const camera = new THREE.PerspectiveCamera(
       45,
@@ -324,25 +371,55 @@
     let motionEntries = [];
     let motionByNamedAxis = {};
 
-    // Z 軸運動狀態：
-    // mode: 'idle' | 'hold_up' | 'hold_down' | 'cycle_down' | 'cycle_return'
+    // zMotionState.mode:
+    // 'idle' | 'hold_up' | 'hold_down' | 'cycle_to_100' | 'cycle_return'
     const zMotionState = {
       mode: 'idle',
-      returnTargetMM: 0
+      returnTargetMM: 0,
+      goalMM: DUAL_TARGET_MM
     };
 
-    // 射線與互動狀態
     const raycaster = new THREE.Raycaster();
     const pointerNDC = new THREE.Vector2();
     const dragPlane = new THREE.Plane();
     const dragStartWorld = new THREE.Vector3();
     const dragCurrentWorld = new THREE.Vector3();
 
-    let hoverActionType = null; // 'zUp' | 'zDown' | 'startDual' | 'estopDual' | null
+    let hoverActionType = null;
     let isHoveringDragHandle = false;
     let isDraggingXY = false;
     let dragStartValues = { x: 0, y: 0 };
     let lastClientPos = { x: 0, y: 0 };
+
+    function updateDualHoldUI() {
+      if (!dualFirstHand) {
+        dualHoldLabel.textContent = '雙手狀態：未按住';
+      } else {
+        const groupLabel = dualFirstHand.group === 'startDual' ? '啟動雙手' : '緊停雙手';
+        dualHoldLabel.textContent = `雙手狀態：已按住 1 顆（${groupLabel}），請點另一顆`;
+      }
+      zSpeedLabel.textContent = `Z 速度：${zSpeedMMPerSec.toFixed(1)} mm/s`;
+    }
+
+    function setZSpeed(rawVal) {
+      const parsed = Number(rawVal);
+      const clamped = Number.isNaN(parsed)
+        ? 5
+        : Math.min(MAX_Z_SPEED, Math.max(MIN_Z_SPEED, parsed));
+      zSpeedMMPerSec = clamped;
+      zSpeedSlider.value = String(clamped);
+      zSpeedNum.value = String(clamped);
+      updateZStatusUI();
+      updateDualHoldUI();
+    }
+
+    zSpeedSlider.addEventListener('input', () => setZSpeed(zSpeedSlider.value));
+    zSpeedNum.addEventListener('change', () => setZSpeed(zSpeedNum.value));
+
+    function clearDualFirstHand() {
+      dualFirstHand = null;
+      updateDualHoldUI();
+    }
 
     function updateZStatusUI() {
       const zEntry = motionByNamedAxis['z'];
@@ -350,12 +427,13 @@
       const unit = zEntry ? zEntry.unit : 'MM';
       zPosLabel.textContent = `Z：${Number(cur).toFixed(1)} ${unit}`;
 
+      const spd = zSpeedMMPerSec.toFixed(1);
       const modeTextMap = {
         idle: 'Z 狀態：待機',
-        hold_up: 'Z 狀態：Z 向上（5 mm/s）',
-        hold_down: 'Z 狀態：Z 向下（5 mm/s）',
-        cycle_down: 'Z 狀態：啟動 → 前往最下位置（5 mm/s）',
-        cycle_return: `Z 狀態：啟動 → 返回原位（${Number(zMotionState.returnTargetMM).toFixed(1)} ${unit}）`
+        hold_up: `Z 狀態：Z 向上（${spd} mm/s）`,
+        hold_down: `Z 狀態：Z 向下（${spd} mm/s）`,
+        cycle_to_100: `Z 狀態：啟動 → 前往 ${Number(zMotionState.goalMM).toFixed(1)} ${unit}（${spd} mm/s）`,
+        cycle_return: `Z 狀態：啟動 → 返回原位 ${Number(zMotionState.returnTargetMM).toFixed(1)} ${unit}`
       };
       zStateLabel.textContent = modeTextMap[zMotionState.mode] || 'Z 狀態：待機';
     }
@@ -378,13 +456,21 @@
       controls.update();
     }
 
+    function normalizeNoSlash(s) {
+      return (s || '').replace(/\//g, '');
+    }
+
     function findMatchingObjects(root, nameList) {
-      const targets = new Set(nameList);
+      const exactSet = new Set(nameList);
+      const noSlashSet = new Set(nameList.map(normalizeNoSlash));
       const found = [];
+      const seen = new Set();
+
       root.traverse((obj) => {
-        if (!obj.name) return;
-        if (targets.has(obj.name)) {
+        if (!obj.name || seen.has(obj.uuid)) return;
+        if (exactSet.has(obj.name) || noSlashSet.has(normalizeNoSlash(obj.name))) {
           found.push(obj);
+          seen.add(obj.uuid);
         }
       });
       return found;
@@ -409,16 +495,21 @@
 
     function findDragHandle(root) {
       let exact = null;
+      let noSlash = null;
       let fallback = null;
+      const targetNoSlash = normalizeNoSlash(DRAG_TARGET_NAME);
+
       root.traverse((obj) => {
         if (!obj.name) return;
         if (obj.name === DRAG_TARGET_NAME) {
           exact = obj;
+        } else if (!noSlash && normalizeNoSlash(obj.name) === targetNoSlash) {
+          noSlash = obj;
         } else if (!fallback && obj.name.includes('1290-20-200-AN-1')) {
           fallback = obj;
         }
       });
-      return exact || fallback;
+      return exact || noSlash || fallback;
     }
 
     function parseMotionNode(obj) {
@@ -554,9 +645,11 @@
 
       const isDualHover = hoverActionType === 'startDual' || hoverActionType === 'estopDual';
       if (isDualHover) {
-        dualBadgeEl.textContent = hoverActionType === 'startDual'
-          ? '🖐️ 🖐️ 啟動（雙手連動）'
-          : '🖐️ 🖐️ 緊停（雙手連動）';
+        const baseText = hoverActionType === 'startDual' ? '啟動（雙手連動）' : '緊停（雙手連動）';
+        const handHint = dualFirstHand && dualFirstHand.group === hoverActionType
+          ? ' — 已按住 1 顆，再點另一顆觸發'
+          : ' — 先按住一顆再點另一顆';
+        dualBadgeEl.textContent = `🖐️ 🖐️ ${baseText}${handHint}`;
         dualBadgeEl.style.left = `${lastClientPos.x}px`;
         dualBadgeEl.style.top = `${lastClientPos.y}px`;
         dualBadgeEl.classList.add('active');
@@ -581,7 +674,7 @@
         const hits = raycaster.intersectObject(item.obj, true);
         if (hits.length > 0) {
           if (!bestHit || hits[0].distance < bestHit.hit.distance) {
-            bestHit = { hit: hits[0], type: item.type };
+            bestHit = { hit: hits[0], type: item.type, key: `obj:${item.obj.uuid}` };
           }
         }
       }
@@ -604,24 +697,55 @@
       return rawMeters / entry.scale;
     }
 
-    function triggerAction(actionType) {
+    function executeDualAction(actionType) {
+      clearDualFirstHand();
       const zEntry = motionByNamedAxis['z'];
       if (actionType === 'estopDual') {
         stopZMotion();
         return;
       }
       if (!zEntry) return;
+      if (actionType === 'startDual') {
+        zMotionState.returnTargetMM = zEntry.currentVal;
+        zMotionState.goalMM = Math.min(zEntry.maxVal, Math.max(zEntry.minVal, DUAL_TARGET_MM));
+        zMotionState.mode = 'cycle_to_100';
+        updateZStatusUI();
+      }
+    }
+
+    function handleActionPointerDown(actionHit) {
+      const actionType = actionHit.type;
+      const hitKey = actionHit.key;
+      const zEntry = motionByNamedAxis['z'];
 
       if (actionType === 'zUp') {
+        clearDualFirstHand();
+        if (!zEntry) return;
         zMotionState.mode = 'hold_up';
         updateZStatusUI();
-      } else if (actionType === 'zDown') {
+        return;
+      }
+
+      if (actionType === 'zDown') {
+        clearDualFirstHand();
+        if (!zEntry) return;
         zMotionState.mode = 'hold_down';
         updateZStatusUI();
-      } else if (actionType === 'startDual') {
-        zMotionState.returnTargetMM = zEntry.currentVal;
-        zMotionState.mode = 'cycle_down';
-        updateZStatusUI();
+        return;
+      }
+
+      // 雙手啟動 / 雙手緊停：需先按住同組一顆，再點同組另一顆才觸發；啟動後自動解除按住
+      if (actionType === 'startDual' || actionType === 'estopDual') {
+        if (!dualFirstHand || dualFirstHand.group !== actionType) {
+          dualFirstHand = { group: actionType, targetKey: hitKey };
+          updateDualHoldUI();
+          updateCursorAndDualBadge();
+          return;
+        }
+        if (dualFirstHand.targetKey !== hitKey) {
+          executeDualAction(actionType);
+          updateCursorAndDualBadge();
+        }
       }
     }
 
@@ -658,6 +782,7 @@
     domCanvas.addEventListener('pointerleave', () => {
       hoverActionType = null;
       isHoveringDragHandle = false;
+      clearDualFirstHand();
       updateCursorAndDualBadge();
     });
 
@@ -668,10 +793,12 @@
       const actionHit = hitTestActionObjects(e);
       if (actionHit) {
         hoverActionType = actionHit.type;
+        handleActionPointerDown(actionHit);
         updateCursorAndDualBadge();
-        triggerAction(actionHit.type);
         return;
       }
+
+      clearDualFirstHand();
 
       const dragHit = hitTestDragHandle(e);
       if (!dragHit) return;
@@ -707,7 +834,7 @@
       const zEntry = motionByNamedAxis['z'];
       if (!zEntry || zMotionState.mode === 'idle') return;
 
-      const stepMM = Z_SPEED_MM_PER_SEC * dt;
+      const stepMM = zSpeedMMPerSec * dt;
       const cur = zEntry.currentVal;
 
       if (zMotionState.mode === 'hold_up') {
@@ -724,12 +851,16 @@
         return;
       }
 
-      if (zMotionState.mode === 'cycle_down') {
-        const next = Math.max(zEntry.minVal, cur - stepMM);
-        setMotionValue(zEntry, next);
-        if (next <= zEntry.minVal) {
+      // 雙手同動：先從現在位置移動到 100 mm（受限於 zEntry.maxVal/minVal），再回到原位
+      if (zMotionState.mode === 'cycle_to_100') {
+        const goal = Math.min(zEntry.maxVal, Math.max(zEntry.minVal, zMotionState.goalMM));
+        if (Math.abs(goal - cur) <= stepMM) {
+          setMotionValue(zEntry, goal);
           zMotionState.mode = 'cycle_return';
           updateZStatusUI();
+        } else {
+          const dirSign = goal > cur ? 1 : -1;
+          setMotionValue(zEntry, cur + dirSign * stepMM);
         }
         return;
       }
@@ -750,6 +881,7 @@
       clearError();
       stopZMotion();
       endXYDrag();
+      clearDualFirstHand();
       hoverActionType = null;
       isHoveringDragHandle = false;
       updateCursorAndDualBadge();
@@ -841,9 +973,11 @@
 
     document.getElementById('btn-reset-pose').addEventListener('click', () => {
       stopZMotion();
+      clearDualFirstHand();
       motionEntries.forEach((entry) => setMotionValue(entry, 0, { snapToStep: true }));
     });
 
+    updateDualHoldUI();
     loadDefaultModel();
 
     window.addEventListener('resize', () => {
